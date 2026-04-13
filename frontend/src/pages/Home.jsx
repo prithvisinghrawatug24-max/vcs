@@ -1,87 +1,96 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import {
+  GitBranch, UploadCloud, Clock, Search, Shield, Zap, BookOpen, ChevronRight, ArrowRight
+} from "lucide-react";
 
 const stats = [
-  { label: "Version Tracking", value: "Git-Powered", icon: "⎇" },
-  { label: "Real-Time Sync", value: "Live Backend", icon: "⚡" },
-  { label: "Content Types", value: "5 Types", icon: "📦" },
+  { label: "Version Tracking", value: "Git-Powered", Icon: GitBranch },
+  { label: "Real-Time Sync", value: "Live Backend", Icon: Zap },
+  { label: "Content Types", value: "5 Formats", Icon: BookOpen },
 ];
 
 const features = [
   {
-    icon: "↑",
+    Icon: UploadCloud,
     title: "Upload & Version",
-    desc: "Submit course files with structured version numbers and metadata.",
+    desc: "Submit course files (PDFs, PPTs, videos) with auto-calculated version numbers and structured metadata.",
     color: "#800000",
+    bg: "rgba(128,0,0,0.06)",
   },
   {
-    icon: "◷",
+    Icon: Clock,
     title: "Full History",
-    desc: "Browse complete history of all uploads across subjects and types.",
+    desc: "Browse a complete, real-time ledger of all uploads across every subject and material type.",
     color: "#4a0000",
+    bg: "rgba(74,0,0,0.05)",
   },
   {
-    icon: "⎇",
-    title: "Git Workflow",
-    desc: "Every change is tracked via Git commits, branches and pull requests.",
+    Icon: GitBranch,
+    title: "Smart Versioning",
+    desc: "The system auto-detects previous versions and intelligently suggests Minor or Major updates.",
     color: "#a52a2a",
+    bg: "rgba(165,42,42,0.05)",
   },
   {
-    icon: "🔍",
+    Icon: Search,
     title: "Filter & Search",
-    desc: "Find any version instantly by subject, type or version number.",
+    desc: "Find any resource instantly by subject, type, or file name with live filtering.",
     color: "#800000",
+    bg: "rgba(128,0,0,0.04)",
+  },
+  {
+    Icon: Shield,
+    title: "Secure Access",
+    desc: "Faculty-only upload portal restricted exclusively to verified @iilm.edu institutional emails.",
+    color: "#4a0000",
+    bg: "rgba(74,0,0,0.05)",
+  },
+  {
+    Icon: Zap,
+    title: "Instant Delivery",
+    desc: "Resources go live the moment they are published, with real-time updates pushed to students.",
+    color: "#a52a2a",
+    bg: "rgba(165,42,42,0.05)",
   },
 ];
 
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 32 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] },
+});
+
 export default function Home() {
   return (
-    <div style={{ paddingTop: "100px", minHeight: "100vh" }}>
+    <div style={{ paddingTop: "68px", minHeight: "100vh" }}>
       <div className="mesh-bg" />
 
-      {/* Hero */}
+      {/* ─── HERO ─── */}
       <section style={{
-        maxWidth: "960px",
+        maxWidth: "900px",
         margin: "0 auto",
-        padding: "6rem 2rem 4rem",
+        padding: "7rem 2rem 5rem",
         textAlign: "center",
       }}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "10px",
-            padding: "8px 24px",
-            background: "rgba(128, 0, 0, 0.05)",
-            border: "1px solid rgba(128, 0, 0, 0.15)",
-            borderRadius: "30px",
-            fontSize: "0.85rem",
-            color: "var(--accent-primary)",
-            fontWeight: 700,
-            marginBottom: "2.5rem",
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-            boxShadow: "0 4px 20px rgba(128, 0, 0, 0.03)"
-          }}
-        >
-          <span>⎇</span> Git-Based Version Control for Education
+        <motion.div {...fadeUp(0)}>
+          <span className="pill">
+            <GitBranch size={12} />
+            Git-Based Version Control for Education
+          </span>
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.1, ease: "easeOut" }}
+          {...fadeUp(0.08)}
           style={{
             fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "clamp(3rem, 7vw, 5rem)",
+            fontSize: "clamp(2.8rem, 7vw, 4.8rem)",
             fontWeight: 800,
-            lineHeight: 1.05,
-            marginBottom: "2rem",
-            letterSpacing: "-0.03em",
-            color: "var(--text-primary)"
+            lineHeight: 1.08,
+            letterSpacing: "-0.035em",
+            color: "var(--text-primary)",
+            marginTop: "1.8rem",
+            marginBottom: "1.6rem",
           }}
         >
           Course Content<br />
@@ -90,189 +99,214 @@ export default function Home() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
+          {...fadeUp(0.15)}
           style={{
-            fontSize: "1.2rem",
+            fontSize: "1.15rem",
             color: "var(--text-secondary)",
-            maxWidth: "640px",
-            margin: "0 auto 3.5rem",
+            maxWidth: "580px",
+            margin: "0 auto 3rem",
             lineHeight: 1.8,
             fontWeight: 400,
           }}
         >
-          A highly-optimized simulation demonstrating how to manage, track,
-          and collaborate on academic materials securely.
+          A production-grade platform for IILM faculty to upload, version, and distribute
+          course materials — and for students to access the latest resources instantly.
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
-          style={{ display: "flex", gap: "20px", justifyContent: "center", flexWrap: "wrap" }}
+          {...fadeUp(0.22)}
+          style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}
         >
           <Link to="/upload" style={{ textDecoration: "none" }}>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="btn-primary glow-primary"
-              style={{
-                padding: "16px 40px",
-                borderRadius: "14px",
-                fontSize: "1.05rem",
-              }}
+              className="btn-primary glow-maroon"
+              style={{ padding: "15px 36px", borderRadius: "13px", fontSize: "1rem" }}
             >
-              ↑ Upload File Version
+              <UploadCloud size={18} />
+              Upload Resource
             </motion.button>
           </Link>
           <Link to="/history" style={{ textDecoration: "none" }}>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              style={{
-                padding: "16px 40px",
-                borderRadius: "14px",
-                fontSize: "1.05rem",
-                background: "#ffffff",
-                border: "1px solid rgba(0,0,0,0.1)",
-                color: "var(--text-primary)",
-                cursor: "pointer",
-                fontWeight: 600,
-                transition: "all 0.3s ease",
-                boxShadow: "0 4px 15px rgba(0,0,0,0.03)"
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "rgba(128,0,0,0.3)";
-                e.currentTarget.style.color = "var(--accent-primary)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)";
-                e.currentTarget.style.color = "var(--text-primary)";
-              }}
+              className="btn-secondary"
+              style={{ padding: "15px 36px", borderRadius: "13px", fontSize: "1rem" }}
             >
-              ◷ View History
+              <Clock size={18} />
+              View History
+              <ChevronRight size={15} />
             </motion.button>
           </Link>
         </motion.div>
       </section>
 
-      {/* Stats Row */}
+      {/* ─── STATS ─── */}
       <section style={{
-        maxWidth: "900px",
-        margin: "2rem auto 5rem",
+        maxWidth: "860px",
+        margin: "0 auto 6rem",
         padding: "0 2rem",
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "24px",
+        gap: "20px",
       }}>
-        {stats.map((s, i) => (
+        {stats.map(({ label, value, Icon }, i) => (
           <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 30 }}
+            key={label}
+            initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.3 + i * 0.1, ease: "easeOut" }}
+            transition={{ duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -5 }}
             className="glass-card"
             style={{
-              padding: "28px",
+              padding: "28px 24px",
               borderRadius: "20px",
               textAlign: "center",
+              cursor: "default",
             }}
           >
-            <div style={{ fontSize: "2rem", marginBottom: "12px", color: "var(--accent-primary)" }}>{s.icon}</div>
+            <div style={{
+              width: "48px", height: "48px",
+              borderRadius: "14px",
+              background: "rgba(128,0,0,0.06)",
+              border: "1px solid rgba(128,0,0,0.1)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              margin: "0 auto 14px",
+            }}>
+              <Icon size={22} color="var(--accent-primary)" strokeWidth={1.8} />
+            </div>
             <div style={{
               fontFamily: "'Space Grotesk', sans-serif",
-              fontWeight: 800,
-              fontSize: "1.2rem",
-              color: "var(--text-primary)",
-              marginBottom: "6px",
+              fontWeight: 800, fontSize: "1.2rem",
+              color: "var(--text-primary)", marginBottom: "5px",
             }}>
-              {s.value}
+              {value}
             </div>
-            <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)", fontWeight: 500 }}>{s.label}</div>
+            <div style={{ fontSize: "0.88rem", color: "var(--text-muted)", fontWeight: 500 }}>
+              {label}
+            </div>
           </motion.div>
         ))}
       </section>
 
-      {/* Features Grid */}
+      {/* ─── FEATURES ─── */}
       <section style={{
-        maxWidth: "1000px",
-        margin: "0 auto 8rem",
+        maxWidth: "1060px",
+        margin: "0 auto 10rem",
         padding: "0 2rem",
       }}>
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          style={{
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontWeight: 800,
-            fontSize: "2.2rem",
-            textAlign: "center",
-            marginBottom: "3.5rem",
-            color: "var(--text-primary)"
-          }}
+          transition={{ duration: 0.6 }}
+          style={{ textAlign: "center", marginBottom: "4rem" }}
         >
-          Optimized for Workflow
-        </motion.h2>
+          <h2 style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontWeight: 800, fontSize: "2.2rem",
+            color: "var(--text-primary)", marginBottom: "0.75rem",
+          }}>
+            Built for Academic Workflows
+          </h2>
+          <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", maxWidth: "520px", margin: "0 auto", lineHeight: 1.7 }}>
+            Every feature is engineered with faculty productivity and student accessibility in mind.
+          </p>
+        </motion.div>
+
         <div style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-          gap: "28px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: "22px",
         }}>
-          {features.map((f, i) => (
+          {features.map(({ Icon, title, desc, color, bg }, i) => (
             <motion.div
-              key={f.title}
-              initial={{ opacity: 0, y: 40 }}
+              key={title}
+              initial={{ opacity: 0, y: 36 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: i * 0.1, ease: "easeOut" }}
-              whileHover={{ y: -8, boxShadow: "0 20px 40px rgba(0,0,0,0.06)" }}
-              style={{
-                background: "var(--bg-card)",
-                border: "1px solid rgba(0,0,0,0.04)",
-                borderRadius: "24px",
-                padding: "32px",
-                cursor: "default",
-                transition: "all 0.4s ease",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.02)"
-              }}
+              transition={{ duration: 0.6, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, boxShadow: "0 20px 45px rgba(0,0,0,0.07)" }}
+              className="card"
+              style={{ padding: "30px", cursor: "default" }}
               onMouseEnter={(e) => (e.currentTarget.style.borderColor = "rgba(128,0,0,0.15)")}
-              onMouseLeave={(e) => (e.currentTarget.style.borderColor = "rgba(0,0,0,0.04)")}
+              onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border-soft)")}
             >
               <div style={{
-                width: "56px", height: "56px",
-                borderRadius: "16px",
-                background: "rgba(128,0,0,0.06)",
-                border: `1px solid rgba(128,0,0,0.1)`,
+                width: "52px", height: "52px",
+                borderRadius: "15px",
+                background: bg,
+                border: `1px solid ${color}22`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "24px",
                 marginBottom: "20px",
-                color: f.color,
               }}>
-                {f.icon}
+                <Icon size={24} color={color} strokeWidth={1.8} />
               </div>
               <h3 style={{
                 fontFamily: "'Space Grotesk', sans-serif",
-                fontWeight: 800,
-                fontSize: "1.1rem",
-                color: "var(--text-primary)",
-                marginBottom: "12px",
+                fontWeight: 800, fontSize: "1.05rem",
+                color: "var(--text-primary)", marginBottom: "10px",
               }}>
-                {f.title}
+                {title}
               </h3>
-              <p style={{
-                fontSize: "0.95rem",
-                color: "var(--text-secondary)",
-                lineHeight: 1.7,
-              }}>
-                {f.desc}
+              <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)", lineHeight: 1.7 }}>
+                {desc}
               </p>
             </motion.div>
           ))}
         </div>
+
+        {/* CTA Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          style={{
+            marginTop: "4rem",
+            background: "linear-gradient(135deg, #4a0000 0%, #800000 100%)",
+            borderRadius: "24px",
+            padding: "48px 40px",
+            textAlign: "center",
+            boxShadow: "0 20px 60px rgba(128,0,0,0.25)",
+          }}
+        >
+          <h3 style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontWeight: 800, fontSize: "1.8rem",
+            color: "#fff", marginBottom: "12px",
+          }}>
+            Ready to publish your first resource?
+          </h3>
+          <p style={{ color: "rgba(255,255,255,0.75)", marginBottom: "28px", fontSize: "1rem", lineHeight: 1.6 }}>
+            Log in with your IILM faculty credentials and start versioning your course materials today.
+          </p>
+          <Link to="/login" style={{ textDecoration: "none" }}>
+            <motion.button
+              whileHover={{ scale: 1.04, background: "rgba(255,255,255,0.2)" }}
+              whileTap={{ scale: 0.97 }}
+              style={{
+                padding: "14px 32px",
+                borderRadius: "12px",
+                background: "rgba(255,255,255,0.15)",
+                border: "1.5px solid rgba(255,255,255,0.35)",
+                color: "#fff",
+                fontFamily: "'Inter', sans-serif",
+                fontWeight: 700,
+                fontSize: "1rem",
+                cursor: "pointer",
+                display: "inline-flex", alignItems: "center", gap: "8px",
+                transition: "all 0.2s",
+                backdropFilter: "blur(10px)",
+              }}
+            >
+              Get Started <ArrowRight size={16} />
+            </motion.button>
+          </Link>
+        </motion.div>
       </section>
     </div>
   );
