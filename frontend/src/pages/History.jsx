@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../lib/supabase";
 import FileCard from "../components/FileCard";
+import { History, Search, Loader2, Inbox, Wifi, AlertTriangle } from "lucide-react";
 
 const ALL_TYPES = ["All", "Notes", "Assignment", "PPT", "Video", "Other"];
 
-export default function History() {
+export default function HistoryPage() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -13,144 +14,106 @@ export default function History() {
   const [search, setSearch] = useState("");
 
   const fetchFiles = async () => {
-    const { data, error: sbError } = await supabase
+    const { data, error: sbErr } = await supabase
       .from("files")
       .select("*")
       .order("created_at", { ascending: false });
-
-    if (sbError) {
-      setError("Could not fetch files from Supabase: " + sbError.message);
-    } else {
-      setFiles(data || []);
-      setError("");
-    }
+    if (sbErr) setError("Could not sync records: " + sbErr.message);
+    else { setFiles(data ?? []); setError(""); }
     setLoading(false);
   };
 
   useEffect(() => {
     fetchFiles();
-
-    // Real-time subscription — re-fetch on any change to the files table
     const channel = supabase
       .channel("files-realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "files" },
-        () => fetchFiles()
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "files" }, fetchFiles)
       .subscribe();
-
     return () => supabase.removeChannel(channel);
   }, []);
 
-  const handleDelete = (id) => {
-    setFiles((prev) => prev.filter((f) => f.id !== id));
-  };
+  const handleDelete = (id) => setFiles((prev) => prev.filter((f) => f.id !== id));
 
   const filtered = files.filter((f) => {
     const matchType = filter === "All" || f.type === filter;
-    const matchSearch =
-      !search ||
-      f.name?.toLowerCase().includes(search.toLowerCase()) ||
-      f.subject?.toLowerCase().includes(search.toLowerCase()) ||
-      f.version?.toLowerCase().includes(search.toLowerCase());
+    const q = search.toLowerCase();
+    const matchSearch = !q || f.name?.toLowerCase().includes(q) || f.subject?.toLowerCase().includes(q) || f.version?.toLowerCase().includes(q);
     return matchType && matchSearch;
   });
 
-  const inputStyle = {
-    padding: "12px 18px",
-    background: "#ffffff",
-    border: "1px solid rgba(0,0,0,0.1)",
-    borderRadius: "12px",
-    color: "var(--text-primary)",
-    fontSize: "0.95rem",
-    fontFamily: "'Inter', sans-serif",
-    outline: "none",
-    width: "300px",
-    transition: "all 0.2s",
-  };
-
   return (
-    <div style={{ paddingTop: "100px", minHeight: "100vh" }}>
+    <div style={{ paddingTop: "68px", minHeight: "100vh" }}>
       <div className="mesh-bg" />
-      <div style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 2rem 5rem" }}>
+      <div style={{ maxWidth: "980px", margin: "0 auto", padding: "3rem 1.5rem 6rem" }}>
 
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          style={{ marginBottom: "3.5rem", textAlign: "center" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          style={{ marginBottom: "3rem", textAlign: "center" }}
         >
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: "8px",
-            padding: "6px 18px",
-            background: "rgba(128, 0, 0, 0.05)",
-            border: "1px solid rgba(128, 0, 0, 0.15)",
-            borderRadius: "30px",
-            fontSize: "0.8rem",
-            color: "var(--accent-primary)",
-            fontWeight: 700, marginBottom: "1.2rem",
-            textTransform: "uppercase", letterSpacing: "0.05em",
-          }}>
-            ◷ Global Ledger
-          </div>
+          <span className="pill" style={{ marginBottom: "1.2rem", display: "inline-flex" }}>
+            <History size={12} />
+            Global Ledger
+          </span>
           <h1 style={{
             fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "2.8rem", fontWeight: 800,
-            lineHeight: 1.15, marginBottom: "1rem",
-            color: "var(--text-primary)"
+            fontSize: "2.5rem", fontWeight: 800,
+            color: "var(--text-primary)", lineHeight: 1.12,
+            marginBottom: "0.8rem",
           }}>
-            Material{" "}
-            <span className="gradient-text">History</span>
+            Material <span className="gradient-text">History</span>
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.6, maxWidth: "600px", margin: "0 auto" }}>
-            Browse and access all previous versions seamlessly tracked through the cloud infrastructure.
+          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", maxWidth: "520px", margin: "0 auto", lineHeight: 1.7 }}>
+            Browse all uploaded resources across subjects in real-time. Click "Open Resource" to access any file.
           </p>
         </motion.div>
 
-        {/* Filters */}
+        {/* Search + Filters */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           style={{
-            display: "flex", gap: "16px", flexWrap: "wrap",
-            alignItems: "center", justifyContent: "space-between", marginBottom: "2rem",
-            background: "rgba(255,255,255,0.5)", padding: "16px", borderRadius: "16px",
-            border: "1px solid rgba(0,0,0,0.05)", backdropFilter: "blur(10px)"
+            display: "flex", gap: "14px", flexWrap: "wrap",
+            alignItems: "center", justifyContent: "space-between",
+            marginBottom: "2rem",
+            background: "rgba(255,255,255,0.7)",
+            backdropFilter: "blur(16px)",
+            padding: "14px 16px",
+            borderRadius: "16px",
+            border: "1px solid var(--border-soft)",
+            boxShadow: "var(--shadow-sm)",
           }}
         >
-          <input
-            id="history-search"
-            type="text"
-            placeholder="🔍 Search files, subjects..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={inputStyle}
-            onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
-            onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
-          />
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <div style={{ position: "relative", flexGrow: 1, minWidth: "220px", maxWidth: "320px" }}>
+            <Search size={15} style={{ position: "absolute", left: "13px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+            <input
+              type="text"
+              placeholder="Search files, subjects..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="form-input"
+              style={{ paddingLeft: "38px" }}
+            />
+          </div>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
             {ALL_TYPES.map((t) => (
               <motion.button
                 key={t}
-                whileHover={{ y: -2 }}
+                whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setFilter(t)}
                 style={{
-                  padding: "10px 18px",
-                  borderRadius: "10px",
-                  fontSize: "0.85rem",
-                  fontWeight: filter === t ? 600 : 500,
-                  background: filter === t
-                    ? "var(--accent-primary)"
-                    : "#ffffff",
-                  border: filter === t
-                    ? "1px solid var(--accent-primary)"
-                    : "1px solid rgba(0,0,0,0.1)",
+                  padding: "8px 16px", borderRadius: "9px", fontSize: "0.83rem",
+                  fontFamily: "inherit",
+                  fontWeight: filter === t ? 700 : 500,
+                  background: filter === t ? "var(--accent-primary)" : "#fff",
+                  border: filter === t ? "none" : "1px solid rgba(0,0,0,0.09)",
                   color: filter === t ? "#fff" : "var(--text-secondary)",
-                  cursor: "pointer", transition: "all 0.2s",
+                  cursor: "pointer", transition: "all 0.18s",
+                  boxShadow: filter === t ? "0 4px 14px rgba(128,0,0,0.2)" : "none",
                 }}
               >
                 {t}
@@ -159,97 +122,79 @@ export default function History() {
           </div>
         </motion.div>
 
-        {/* Count row */}
+        {/* Meta row */}
         {!loading && !error && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{
-              display: "flex", justifyContent: "space-between",
-              alignItems: "center", marginBottom: "1.5rem",
-              padding: "0 8px"
-            }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.2rem", padding: "0 4px" }}
           >
-            <span style={{ color: "var(--text-muted)", fontSize: "0.9rem", fontWeight: 500 }}>
-              Showing{" "}
-              <b style={{ color: "var(--text-primary)" }}>{filtered.length}</b> of{" "}
-              <b style={{ color: "var(--text-primary)" }}>{files.length}</b> records
+            <span style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
+              Showing <strong style={{ color: "var(--text-primary)" }}>{filtered.length}</strong> of{" "}
+              <strong style={{ color: "var(--text-primary)" }}>{files.length}</strong> records
             </span>
             <span style={{
               fontSize: "0.8rem", color: "#059669", fontWeight: 600,
               display: "flex", alignItems: "center", gap: "6px",
-              background: "rgba(16,185,129,0.1)", padding: "4px 12px", borderRadius: "20px"
+              background: "rgba(5,150,105,0.08)", padding: "4px 12px", borderRadius: "20px",
             }}>
-              <span style={{
-                display: "inline-block", width: "8px", height: "8px",
-                borderRadius: "50%", background: "#10b981",
-                animation: "pulse-glow 2s infinite",
-              }} />
-              Real-time Sync
+              <Wifi size={12} />
+              Live Sync
             </span>
           </motion.div>
         )}
 
         {/* Loading */}
         {loading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{ textAlign: "center", padding: "6rem 2rem", color: "var(--text-muted)" }}
-          >
-            <div className="animate-float" style={{ fontSize: "2.5rem", marginBottom: "1rem" }}>⏳</div>
-            <div style={{ fontWeight: 600 }}>Syncing records...</div>
-          </motion.div>
+          <div style={{ textAlign: "center", padding: "6rem 2rem" }}>
+            <Loader2 size={32} color="var(--text-muted)" style={{ animation: "spin 1s linear infinite", margin: "0 auto 16px" }} />
+            <div style={{ color: "var(--text-muted)", fontWeight: 500 }}>Syncing records...</div>
+            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          </div>
         )}
 
         {/* Error */}
         <AnimatePresence>
           {error && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               style={{
-                padding: "20px",
-                background: "rgba(220,38,38,0.05)",
-                border: "1px solid rgba(220,38,38,0.2)",
-                borderRadius: "16px",
-                fontSize: "0.95rem",
-                color: "#b91c1c",
-                marginBottom: "2rem",
-                textAlign: "center"
+                display: "flex", alignItems: "center", gap: "12px",
+                padding: "18px 20px",
+                background: "rgba(220,38,38,0.06)",
+                border: "1px solid rgba(220,38,38,0.18)",
+                borderRadius: "14px", marginBottom: "2rem",
+                color: "#b91c1c", fontSize: "0.92rem",
               }}
             >
-              ⚠ {error}
+              <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+              {error}
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* File List */}
         {!loading && !error && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             <AnimatePresence>
               {filtered.length === 0 ? (
                 <motion.div
                   key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   style={{
                     textAlign: "center", padding: "6rem 2rem",
-                    color: "var(--text-muted)",
-                    background: "rgba(255,255,255,0.5)",
+                    background: "rgba(255,255,255,0.6)",
                     borderRadius: "24px",
-                    border: "2px dashed rgba(0,0,0,0.05)"
+                    border: "2px dashed rgba(0,0,0,0.07)",
                   }}
                 >
-                  <div style={{ fontSize: "3.5rem", marginBottom: "1.5rem", opacity: 0.8 }}>📭</div>
-                  <div style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--text-primary)" }}>
+                  <Inbox size={42} color="var(--text-muted)" style={{ margin: "0 auto 16px", opacity: 0.6 }} />
+                  <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "6px" }}>
                     No resources found
                   </div>
-                  <div style={{ fontSize: "0.95rem", color: "var(--text-secondary)" }}>
+                  <div style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}>
                     {files.length === 0
-                      ? "Publish your first resource to establish the version track."
-                      : "No records match your active filters."}
+                      ? "Upload your first resource to populate the ledger."
+                      : "No records match your current search or filter."}
                   </div>
                 </motion.div>
               ) : (
