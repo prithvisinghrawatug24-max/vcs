@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import Upload from "./pages/Upload";
 import History from "./pages/History";
 import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
@@ -13,20 +14,23 @@ function App() {
       <BrowserRouter>
         <Navbar />
         <Routes>
-          {/* Public Routes allow students to view content */}
+          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/history" element={<History />} />
           <Route path="/login" element={<Login />} />
 
-          {/* Protected Routes for Faculty operations */}
-          <Route 
-            path="/upload" 
+          {/* Protected Routes — IILM faculty only */}
+          <Route
+            path="/upload"
             element={
               <ProtectedRoute>
                 <Upload />
               </ProtectedRoute>
-            } 
+            }
           />
+
+          {/* 404 catch-all */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
