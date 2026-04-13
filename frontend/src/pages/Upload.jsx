@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../lib/supabase";
+import {
+  UploadCloud, Link2, FileText, ChevronDown, CheckCircle2,
+  AlertCircle, Loader2, FilePlus, Search, Info, GitCommit
+} from "lucide-react";
 
 const FILE_TYPES = ["Notes", "Assignment", "PPT", "Video", "Other"];
 const SUBJECTS = [
@@ -8,92 +12,125 @@ const SUBJECTS = [
   "Computer Science", "English", "History", "Other",
 ];
 
+// Auto-version math: "1.4" → minor: "1.5", major: "2.0"
+const getNextVersions = (latestStr) => {
+  if (!latestStr) return { minor: "1.0", major: "1.0" };
+  const parts = latestStr.replace(/^v/, "").split(".").map((x) => parseInt(x) || 0);
+  const major = parts[0] ?? 1;
+  const minor = parts[1] ?? 0;
+  return { minor: `${major}.${minor + 1}`, major: `${major + 1}.0` };
+};
+
 export default function Upload() {
-  const [uploadMode, setUploadMode] = useState("file"); // "file" or "link"
+  const [uploadMode, setUploadMode] = useState("file");
   const [selectedFile, setSelectedFile] = useState(null);
-  
+  const [dragOver, setDragOver] = useState(false);
+
   const [form, setForm] = useState({
     name: "",
-    version: "",
     subject: "Computer Science",
     type: "Notes",
     description: "",
     file_url: "",
   });
-  
+
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+
+  // Smart versioning
+  const [isCheckingVersion, setIsCheckingVersion] = useState(false);
+  const [dbLatestVersion, setDbLatestVersion] = useState(null);
+  const [updateType, setUpdateType] = useState("minor");
+
+  // Debounced DB lookup for version
+  useEffect(() => {
+    if (!form.name.trim()) {
+      setDbLatestVersion(null);
+      setIsCheckingVersion(false);
+      return;
+    }
+    setIsCheckingVersion(true);
+    const id = setTimeout(async () => {
+      try {
+        const { data } = await supabase
+          .from("files")
+          .select("version")
+          .ilike("name", form.name.trim());
+
+        if (data && data.length > 0) {
+          let hMaj = 0, hMin = 0, highest = null;
+          data.forEach(({ version }) => {
+            if (!version) return;
+            const p = version.replace(/^v/, "").split(".").map((x) => parseInt(x) || 0);
+            const m = p[0] ?? 0, n = p[1] ?? 0;
+            if (m > hMaj || (m === hMaj && n > hMin)) {
+              hMaj = m; hMin = n; highest = version;
+            }
+          });
+          setDbLatestVersion(highest);
+        } else {
+          setDbLatestVersion(null);
+        }
+      } finally {
+        setIsCheckingVersion(false);
+      }
+    }, 650);
+    return () => clearTimeout(id);
+  }, [form.name]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError("");
   };
 
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
-    }
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files[0];
+    if (file) setSelectedFile(file);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.version.trim()) {
-      setError("File name and version are required.");
-      return;
-    }
-    
+    if (!form.name.trim()) { setError("File name is required."); return; }
+    if (uploadMode === "file" && !selectedFile) { setError("Please select a file to upload."); return; }
+    if (uploadMode === "link" && !form.file_url.trim()) { setError("Please paste a valid external link."); return; }
+
     setLoading(true);
     setError("");
-    
-    try {
-      let finalFileUrl = form.file_url.trim();
 
-      // Handle Physical File Upload
+    try {
+      let finalUrl = form.file_url.trim();
+
       if (uploadMode === "file") {
-        if (!selectedFile) {
-           throw new Error("Please select a file to upload.");
-        }
-        
-        const fileExt = selectedFile.name.split('.').pop();
-        const filePath = `${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
-        
-        const { error: uploadError } = await supabase.storage
-          .from("course_files")
-          .upload(filePath, selectedFile);
-          
-        if (uploadError) {
-           throw new Error("Storage Error: " + uploadError.message + " (Did you run the SQL script to create the bucket?)");
-        }
-        
-        const { data: { publicUrl } } = supabase.storage
-          .from("course_files")
-          .getPublicUrl(filePath);
-          
-        finalFileUrl = publicUrl;
+        const ext = selectedFile.name.split(".").pop();
+        const path = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("course_files").upload(path, selectedFile);
+        if (upErr) throw new Error("Storage upload failed: " + upErr.message);
+        const { data: { publicUrl } } = supabase.storage.from("course_files").getPublicUrl(path);
+        finalUrl = publicUrl;
       }
 
-      // Handle DB metadata insertion
-      const { error: sbError } = await supabase
-        .from("files")
-        .insert([
-          {
-            name: form.name.trim(),
-            version: form.version.trim(),
-            subject: form.subject,
-            type: form.type,
-            description: form.description.trim(),
-            file_url: finalFileUrl || null,
-          },
-        ]);
+      const proposals = getNextVersions(dbLatestVersion);
+      const finalVersion = dbLatestVersion ? proposals[updateType] : "1.0";
 
-      if (sbError) throw sbError;
+      const { error: dbErr } = await supabase.from("files").insert([{
+        name: form.name.trim(),
+        version: finalVersion,
+        subject: form.subject,
+        type: form.type,
+        description: form.description.trim(),
+        file_url: finalUrl || null,
+      }]);
+      if (dbErr) throw dbErr;
 
       setSuccess(true);
-      setForm({ name: "", version: "", subject: "Computer Science", type: "Notes", description: "", file_url: "" });
+      setForm({ name: "", subject: "Computer Science", type: "Notes", description: "", file_url: "" });
       setSelectedFile(null);
-      setTimeout(() => setSuccess(false), 3500);
-      
+      setDbLatestVersion(null);
+      setUpdateType("minor");
+      setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
       setError(err.message || "Upload failed. Please try again.");
     } finally {
@@ -101,240 +138,265 @@ export default function Upload() {
     }
   };
 
-  const inputStyle = {
-    width: "100%",
-    padding: "14px 18px",
-    background: "#ffffff",
-    border: "1px solid rgba(0,0,0,0.1)",
-    borderRadius: "14px",
-    color: "var(--text-primary)",
-    fontSize: "0.95rem",
-    fontFamily: "'Inter', sans-serif",
-    transition: "all 0.2s",
-  };
-
-  const labelStyle = {
-    fontSize: "0.85rem",
-    fontWeight: 600,
-    color: "var(--text-secondary)",
-    marginBottom: "8px",
-    display: "block",
-  };
+  const proposals = getNextVersions(dbLatestVersion);
+  const finalVersionDisplay = dbLatestVersion ? proposals[updateType] : "1.0";
 
   return (
-    <div style={{ paddingTop: "100px", minHeight: "100vh" }}>
+    <div style={{ paddingTop: "68px", minHeight: "100vh" }}>
       <div className="mesh-bg" />
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "2rem 2rem 5rem" }}>
+      <div style={{ maxWidth: "700px", margin: "0 auto", padding: "3rem 1.5rem 6rem" }}>
 
+        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          style={{ marginBottom: "3rem", textAlign: "center" }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          style={{ marginBottom: "2.5rem", textAlign: "center" }}
         >
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: "8px",
-            padding: "6px 18px",
-            background: "rgba(128, 0, 0, 0.05)",
-            border: "1px solid rgba(128, 0, 0, 0.15)",
-            borderRadius: "30px",
-            fontSize: "0.8rem",
-            color: "var(--accent-primary)",
-            fontWeight: 700, marginBottom: "1.2rem",
-            textTransform: "uppercase", letterSpacing: "0.05em",
-          }}>
-            ↑ Publish Content
-          </div>
+          <span className="pill" style={{ marginBottom: "1.2rem", display: "inline-flex" }}>
+            <UploadCloud size={12} />
+            Publish Content
+          </span>
           <h1 style={{
             fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "2.5rem", fontWeight: 800,
-            lineHeight: 1.15, marginBottom: "0.75rem",
-            color: "var(--text-primary)"
+            fontSize: "2.4rem", fontWeight: 800,
+            color: "var(--text-primary)", lineHeight: 1.15,
+            marginBottom: "0.75rem",
           }}>
-            Upload{" "}
-            <span className="gradient-text">Resource</span>
+            Upload <span className="gradient-text">Resource</span>
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.6, maxWidth: "500px", margin: "0 auto" }}>
-            Submit a new iteration of course materials. Upload files securely or attach external links dynamically.
+          <p style={{ color: "var(--text-secondary)", fontSize: "1rem", lineHeight: 1.7, maxWidth: "480px", margin: "0 auto" }}>
+            Publish a new version of your course material. The system auto-tracks versions and stores resources securely.
           </p>
         </motion.div>
 
+        {/* Form */}
         <motion.form
           onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="glass-card"
-          style={{
-            borderRadius: "24px",
-            padding: "40px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "24px",
-          }}
+          style={{ borderRadius: "24px", padding: "36px", display: "flex", flexDirection: "column", gap: "28px" }}
         >
-          {/* File Name */}
-          <div>
-            <label style={labelStyle}>File Name *</label>
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="e.g. Chapter 3 - Data Structures Integration"
-              style={inputStyle}
-              onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
-              onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
-            />
+
+          {/* ── File Name + Smart Versioning ── */}
+          <div style={{
+            background: "rgba(128,0,0,0.02)",
+            border: "1px solid rgba(128,0,0,0.07)",
+            borderRadius: "16px",
+            padding: "22px",
+            display: "flex", flexDirection: "column", gap: "18px",
+          }}>
+            <div>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <FilePlus size={14} />
+                File Name <span style={{ color: "var(--accent-primary)" }}>*</span>
+              </label>
+              <input
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="e.g. Chapter 4 – Operating Systems"
+                className="form-input"
+              />
+            </div>
+
+            {/* Smart version widget */}
+            <div>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <GitCommit size={14} />
+                Intelligent Auto-Versioning
+              </label>
+              <div style={{
+                background: "#fff",
+                border: "1.5px solid rgba(0,0,0,0.09)",
+                borderRadius: "12px",
+                padding: "14px 16px",
+                minHeight: "58px",
+                display: "flex", alignItems: "center",
+              }}>
+                {isCheckingVersion ? (
+                  <span style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-muted)", fontSize: "0.9rem" }}>
+                    <Loader2 size={15} className="animate-float" style={{ animation: "spin 1s linear infinite" }} />
+                    Scanning version ledger...
+                  </span>
+                ) : !form.name.trim() ? (
+                  <span style={{ color: "var(--text-muted)", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: "8px" }}>
+                    <Search size={14} /> Enter a file name to detect versions...
+                  </span>
+                ) : !dbLatestVersion ? (
+                  <span style={{ display: "flex", alignItems: "center", gap: "8px", color: "#059669", fontWeight: 700, fontSize: "0.95rem" }}>
+                    <CheckCircle2 size={16} color="#059669" />
+                    New document — will be assigned <span style={{ background: "rgba(5,150,105,0.1)", padding: "2px 10px", borderRadius: "6px", marginLeft: "4px" }}>v1.0</span>
+                  </span>
+                ) : (
+                  <div style={{ width: "100%" }}>
+                    <p style={{ fontSize: "0.82rem", color: "var(--accent-primary)", fontWeight: 700, marginBottom: "10px" }}>
+                      Existing record found at v{dbLatestVersion}. Select update scope:
+                    </p>
+                    <div style={{ display: "flex", gap: "10px" }}>
+                      {[
+                        { key: "minor", label: `Minor Update`, version: proposals.minor, desc: "Bug fixes, additions" },
+                        { key: "major", label: `Major Rework`, version: proposals.major, desc: "Full content revision" },
+                      ].map(({ key, label, version, desc }) => (
+                        <label key={key} style={{
+                          flex: 1, padding: "12px", cursor: "pointer",
+                          border: updateType === key ? "2px solid var(--accent-primary)" : "1.5px solid rgba(0,0,0,0.09)",
+                          borderRadius: "10px",
+                          background: updateType === key ? "rgba(128,0,0,0.04)" : "transparent",
+                          transition: "all 0.2s",
+                        }}>
+                          <input type="radio" name="updateType" value={key} checked={updateType === key} onChange={() => setUpdateType(key)} style={{ display: "none" }} />
+                          <div style={{ fontWeight: 700, fontSize: "0.9rem", color: updateType === key ? "var(--accent-primary)" : "var(--text-primary)", marginBottom: "3px" }}>
+                            {label} <span style={{ opacity: 0.7 }}>• v{version}</span>
+                          </div>
+                          <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{desc}</div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* DUAL MODE UPLOAD */}
+          {/* ── Resource Upload ── */}
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <label style={{ ...labelStyle, marginBottom: 0 }}>Resource Delivery Mechanism *</label>
-              <div style={{ background: "rgba(0,0,0,0.05)", padding: "4px", borderRadius: "10px", display: "flex" }}>
-                <button
-                  type="button"
-                  onClick={() => setUploadMode("file")}
-                  style={{
-                    padding: "6px 14px", borderRadius: "8px", border: "none",
-                    background: uploadMode === "file" ? "#ffffff" : "transparent",
-                    color: uploadMode === "file" ? "var(--accent-primary)" : "var(--text-secondary)",
-                    fontWeight: uploadMode === "file" ? 700 : 500,
-                    boxShadow: uploadMode === "file" ? "0 2px 8px rgba(0,0,0,0.05)" : "none",
-                    cursor: "pointer", transition: "all 0.2s"
-                  }}
-                >
-                  Direct Upload
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUploadMode("link")}
-                  style={{
-                    padding: "6px 14px", borderRadius: "8px", border: "none",
-                    background: uploadMode === "link" ? "#ffffff" : "transparent",
-                    color: uploadMode === "link" ? "var(--accent-primary)" : "var(--text-secondary)",
-                    fontWeight: uploadMode === "link" ? 700 : 500,
-                    boxShadow: uploadMode === "link" ? "0 2px 8px rgba(0,0,0,0.05)" : "none",
-                    cursor: "pointer", transition: "all 0.2s"
-                  }}
-                >
-                  External Link
-                </button>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <UploadCloud size={14} />
+                Resource <span style={{ color: "var(--accent-primary)" }}>*</span>
+              </label>
+              <div style={{ display: "flex", background: "rgba(0,0,0,0.05)", padding: "3px", borderRadius: "9px" }}>
+                {[
+                  { key: "file", label: "Direct Upload" },
+                  { key: "link", label: "External Link" },
+                ].map(({ key, label }) => (
+                  <button key={key} type="button" onClick={() => setUploadMode(key)} style={{
+                    padding: "5px 13px", borderRadius: "7px", border: "none",
+                    background: uploadMode === key ? "#fff" : "transparent",
+                    color: uploadMode === key ? "var(--accent-primary)" : "var(--text-muted)",
+                    fontWeight: uploadMode === key ? 700 : 500,
+                    fontSize: "0.82rem",
+                    boxShadow: uploadMode === key ? "0 1px 5px rgba(0,0,0,0.08)" : "none",
+                    cursor: "pointer", transition: "all 0.2s",
+                  }}>{label}</button>
+                ))}
               </div>
             </div>
 
             <AnimatePresence mode="wait">
               {uploadMode === "link" ? (
-                <motion.input
-                  key="link-mode"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10, transition: { duration: 0.1} }}
-                  type="url"
-                  name="file_url"
-                  required
-                  value={form.file_url}
-                  onChange={handleChange}
-                  placeholder="https://drive.google.com/... or https://youtube.com/..."
-                  style={inputStyle}
-                  onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
-                  onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
-                />
+                <motion.div key="link" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  <div style={{ position: "relative" }}>
+                    <Link2 size={15} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
+                    <input
+                      type="url"
+                      name="file_url"
+                      value={form.file_url}
+                      onChange={handleChange}
+                      placeholder="https://drive.google.com/... or https://youtube.com/..."
+                      className="form-input"
+                      style={{ paddingLeft: "40px" }}
+                    />
+                  </div>
+                </motion.div>
               ) : (
                 <motion.div
-                  key="file-mode"
-                  initial={{ opacity: 0, y: -10 }}
+                  key="file"
+                  initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 10, transition: { duration: 0.1} }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={handleDrop}
                   style={{
-                    border: "2px dashed rgba(128,0,0,0.2)",
-                    borderRadius: "16px",
-                    background: "rgba(128,0,0,0.02)",
-                    padding: "30px 20px",
-                    textAlign: "center",
                     position: "relative",
-                    transition: "all 0.3s ease",
-                    cursor: "pointer"
+                    border: `2px dashed ${dragOver ? "var(--accent-primary)" : selectedFile ? "rgba(5,150,105,0.4)" : "rgba(0,0,0,0.12)"}`,
+                    borderRadius: "14px",
+                    background: dragOver ? "rgba(128,0,0,0.03)" : selectedFile ? "rgba(5,150,105,0.03)" : "var(--bg-secondary)",
+                    padding: "32px 24px",
+                    textAlign: "center",
+                    transition: "all 0.2s ease",
+                    cursor: "pointer",
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.borderColor = "var(--accent-primary)"}
-                  onMouseLeave={(e) => e.currentTarget.style.borderColor = "rgba(128,0,0,0.2)"}
                 >
                   <input
                     type="file"
-                    onChange={handleFileChange}
-                    style={{
-                      position: "absolute", top: 0, left: 0, width: "100%", height: "100%",
-                      opacity: 0, cursor: "pointer"
-                    }}
+                    onChange={(e) => e.target.files?.[0] && setSelectedFile(e.target.files[0])}
+                    style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
                   />
-                  <div style={{ fontSize: "2rem", marginBottom: "8px" }}>{selectedFile ? "📄" : "📤"}</div>
-                  <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>
-                    {selectedFile ? selectedFile.name : "Click or drag a file here to upload"}
-                  </div>
-                  <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: "6px" }}>
-                    {selectedFile ? `Ready to securely upload (${(selectedFile.size / 1024 / 1024).toFixed(2)} MB)` : "Supports PDF, PPT, Word, Excel, Images"}
-                  </div>
+                  {selectedFile ? (
+                    <>
+                      <CheckCircle2 size={28} color="#059669" style={{ margin: "0 auto 10px" }} />
+                      <div style={{ fontWeight: 700, color: "var(--text-primary)", marginBottom: "4px" }}>{selectedFile.name}</div>
+                      <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                        {(selectedFile.size / 1024 / 1024).toFixed(2)} MB · Ready to upload
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud size={30} color="var(--text-muted)" style={{ margin: "0 auto 10px", opacity: 0.7 }} />
+                      <div style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: "5px" }}>
+                        Drop file here or click to browse
+                      </div>
+                      <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                        Supports PDF, PPT, DOCX, MP4, images — any format
+                      </div>
+                    </>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* Version + Type row */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+          {/* ── Type + Subject ── */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px" }}>
             <div>
-              <label style={labelStyle}>Version Logic *</label>
-              <input
-                name="version"
-                value={form.version}
-                onChange={handleChange}
-                placeholder="e.g. 1.0, 2.1.4"
-                style={inputStyle}
-                onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
-                onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
-              />
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <FileText size={14} />
+                Material Type
+              </label>
+              <div style={{ position: "relative" }}>
+                <select name="type" value={form.type} onChange={handleChange} className="form-input" style={{ appearance: "none", paddingRight: "36px", cursor: "pointer" }}>
+                  {FILE_TYPES.map((t) => <option key={t}>{t}</option>)}
+                </select>
+                <ChevronDown size={15} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }} />
+              </div>
             </div>
             <div>
-              <label style={labelStyle}>Material Type</label>
-              <select
-                name="type"
-                value={form.type}
-                onChange={handleChange}
-                style={{ ...inputStyle, cursor: "pointer", background: "var(--bg-secondary)" }}
-              >
-                {FILE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <Info size={14} />
+                Subject Area
+              </label>
+              <div style={{ position: "relative" }}>
+                <select name="subject" value={form.subject} onChange={handleChange} className="form-input" style={{ appearance: "none", paddingRight: "36px", cursor: "pointer" }}>
+                  {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                </select>
+                <ChevronDown size={15} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }} />
+              </div>
             </div>
           </div>
 
-          {/* Subject */}
+          {/* ── Description ── */}
           <div>
-            <label style={labelStyle}>Subject Area</label>
-            <select
-              name="subject"
-              value={form.subject}
-              onChange={handleChange}
-              style={{ ...inputStyle, cursor: "pointer", background: "var(--bg-secondary)" }}
-            >
-              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label style={labelStyle}>Changelog / Notes (Optional)</label>
+            <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+              Changelog / Notes <span style={{ color: "var(--text-muted)", fontWeight: 400 }}>(optional)</span>
+            </label>
             <textarea
               name="description"
               value={form.description}
               onChange={handleChange}
-              rows={4}
-              placeholder="Brief note about the changes or instructions for students..."
-              style={{ ...inputStyle, background: "var(--bg-secondary)", resize: "vertical", lineHeight: 1.6 }}
-              onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
-              onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
+              rows={3}
+              placeholder="Briefly describe what changed or what students should focus on..."
+              className="form-input"
+              style={{ resize: "vertical", lineHeight: 1.6 }}
             />
           </div>
 
-          {/* Error */}
+          {/* ── Error ── */}
           <AnimatePresence>
             {error && (
               <motion.div
@@ -342,69 +404,76 @@ export default function Upload() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 style={{
-                  padding: "14px 16px",
-                  background: "rgba(220,38,38,0.1)",
-                  border: "1px solid rgba(220,38,38,0.2)",
+                  display: "flex", alignItems: "flex-start", gap: "10px",
+                  padding: "12px 14px",
+                  background: "rgba(220,38,38,0.07)",
+                  border: "1px solid rgba(220,38,38,0.18)",
                   borderRadius: "12px",
-                  fontSize: "0.95rem",
                   color: "#b91c1c",
-                  textAlign: "center",
-                  overflow: "hidden"
+                  fontSize: "0.9rem",
+                  overflow: "hidden",
                 }}
               >
-                ⚠ {error}
+                <AlertCircle size={15} style={{ marginTop: "2px", flexShrink: 0 }} />
+                {error}
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Submit */}
+          {/* ── Submit ── */}
           <motion.button
-             type="submit"
-             disabled={loading}
-             whileHover={!loading ? { scale: 1.02 } : {}}
-             whileTap={!loading ? { scale: 0.98 } : {}}
-             className="btn-primary glow-primary"
-             style={{
-               padding: "18px",
-               borderRadius: "14px",
-               fontSize: "1.05rem",
-               fontWeight: 700,
-               opacity: loading ? 0.7 : 1,
-               cursor: loading ? "not-allowed" : "pointer",
-               marginTop: "10px"
-             }}
+            type="submit"
+            disabled={loading}
+            whileHover={!loading ? { scale: 1.02 } : {}}
+            whileTap={!loading ? { scale: 0.98 } : {}}
+            className="btn-primary glow-maroon"
+            style={{ padding: "16px", borderRadius: "13px", fontSize: "1rem", fontWeight: 700 }}
           >
-             {loading ? "⏳ Securely Uploading Resource..." : "Publish Resource 🚀"}
+            {loading ? (
+              <><Loader2 size={17} style={{ animation: "spin 1s linear infinite" }} /> Uploading Securely...</>
+            ) : (
+              <><UploadCloud size={17} /> Publish Version {finalVersionDisplay}</>
+            )}
           </motion.button>
         </motion.form>
 
-        {/* Success toast */}
+        {/* ── Success Toast ── */}
         <AnimatePresence>
           {success && (
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.9 }}
+              initial={{ opacity: 0, y: 16, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.9 }}
+              exit={{ opacity: 0, y: -16, scale: 0.95 }}
               style={{
-                marginTop: "24px",
-                padding: "20px",
-                background: "rgba(16,185,129,0.1)",
-                border: "1px solid rgba(16,185,129,0.2)",
+                marginTop: "20px",
+                padding: "20px 22px",
+                background: "rgba(5,150,105,0.08)",
+                border: "1px solid rgba(5,150,105,0.2)",
                 borderRadius: "16px",
-                display: "flex", alignItems: "center", gap: "16px",
-                color: "#059669",
+                display: "flex", alignItems: "center", gap: "14px",
               }}
             >
-              <div style={{ fontSize: "1.8rem", background: "white", borderRadius: "50%", padding: "4px" }}>✅</div>
+              <div style={{
+                width: "42px", height: "42px", borderRadius: "12px",
+                background: "rgba(5,150,105,0.12)",
+                display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+              }}>
+                <CheckCircle2 size={22} color="#059669" />
+              </div>
               <div>
-                <div style={{ fontWeight: 800, fontSize: "1.1rem", marginBottom: "4px" }}>Successfully Uploaded!</div>
-                <div style={{ fontWeight: 500, fontSize: "0.95rem", color: "var(--text-secondary)" }}>
-                  Resource firmly hosted and recorded to the global ledger.
+                <div style={{ fontWeight: 800, color: "#065f46", fontSize: "1rem", marginBottom: "3px" }}>
+                  Resource Published!
+                </div>
+                <div style={{ color: "#047857", fontSize: "0.88rem" }}>
+                  Version {finalVersionDisplay} recorded in the global ledger.
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Spin animation for loader */}
+        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       </div>
     </div>
   );
