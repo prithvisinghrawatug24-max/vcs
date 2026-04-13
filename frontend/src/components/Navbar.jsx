@@ -19,8 +19,9 @@ export default function Navbar() {
   ];
 
   const handleLogout = async () => {
+    localStorage.removeItem("demo_user");
     await supabase.auth.signOut();
-    navigate("/");
+    window.location.href = "/";
   };
 
   return (
