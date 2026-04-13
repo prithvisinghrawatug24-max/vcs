@@ -46,8 +46,8 @@ export default function FileCard({ file, onDelete, index }) {
         padding: "20px 24px",
         display: "grid",
         gridTemplateColumns: "auto 1fr auto",
-        gap: "16px",
-        alignItems: "start",
+        gap: "20px",
+        alignItems: "center",
         cursor: "default",
         transition: "all 0.3s ease",
         position: "relative",
@@ -60,87 +60,112 @@ export default function FileCard({ file, onDelete, index }) {
       {/* Left accent bar */}
       <div style={{
         position: "absolute", left: 0, top: 0, bottom: 0,
-        width: "4px",
+        width: "5px",
         background: "linear-gradient(180deg, var(--accent-primary), var(--accent-light))",
-        borderRadius: "4px 0 0 4px",
+        borderRadius: "5px 0 0 5px",
       }} />
 
       {/* Icon */}
       <div style={{
-        width: "48px", height: "48px",
-        borderRadius: "14px",
+        width: "56px", height: "56px",
+        borderRadius: "16px",
         background: "rgba(128,0,0,0.06)",
         border: "1px solid rgba(128,0,0,0.1)",
         display: "flex", alignItems: "center", justifyContent: "center",
-        fontSize: "22px",
+        fontSize: "26px",
       }}>
         {TYPE_ICONS[file.type] || "📁"}
       </div>
 
       {/* Info */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <span style={{
-            fontWeight: 800, fontSize: "1.05rem",
+            fontWeight: 800, fontSize: "1.1rem",
             color: "var(--text-primary)",
             fontFamily: "'Space Grotesk', sans-serif",
           }}>
             {file.name}
           </span>
           <span style={{
-            fontSize: "0.75rem", padding: "2px 10px",
+            fontSize: "0.75rem", padding: "4px 12px",
             borderRadius: "20px", border: "1px solid", fontWeight: 700,
           }} className={TYPE_COLORS[file.type] || "badge-other"}>
             {file.type}
           </span>
         </div>
 
-        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center", marginTop: "2px" }}>
+        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
           <span style={{
-            fontSize: "0.8rem",
+            fontSize: "0.85rem",
             color: "var(--accent-primary)",
-            fontWeight: 700,
+            fontWeight: 800,
             background: "rgba(128,0,0,0.06)",
-            padding: "2px 10px",
-            borderRadius: "6px",
+            padding: "4px 12px",
+            borderRadius: "8px",
             border: "1px solid rgba(128,0,0,0.15)",
           }}>
             v{file.version}
           </span>
-          <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 500 }}>
+          <span style={{ fontSize: "0.9rem", color: "var(--text-secondary)", fontWeight: 600 }}>
             📚 {file.subject}
           </span>
           {file.description && (
-            <span style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+            <span style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>
               {file.description}
             </span>
           )}
         </div>
 
-        <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "4px" }}>
+        <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginTop: "2px", fontWeight: 500 }}>
           🕐 {formatDate(file.created_at)}
         </span>
       </div>
 
-      {/* Delete */}
-      <motion.button
-        whileHover={{ scale: 1.1, background: "rgba(220,38,38,0.15)" }}
-        whileTap={{ scale: 0.9 }}
-        onClick={handleDelete}
-        title="Delete version"
-        style={{
-          width: "36px", height: "36px",
-          borderRadius: "10px",
-          background: "rgba(220,38,38,0.08)",
-          border: "1px solid rgba(220,38,38,0.2)",
-          color: "#dc2626",
-          cursor: "pointer",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "14px", transition: "all 0.2s",
-        }}
-      >
-        ✕
-      </motion.button>
+      {/* Actions (Link + Delete) */}
+      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        {file.file_url && (
+          <motion.a
+            href={file.file_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            style={{
+              padding: "10px 18px",
+              borderRadius: "12px",
+              background: "var(--accent-primary)",
+              color: "white",
+              textDecoration: "none",
+              fontSize: "0.9rem",
+              fontWeight: 700,
+              boxShadow: "0 4px 15px rgba(128,0,0,0.2)",
+              display: "flex", alignItems: "center", gap: "6px"
+            }}
+          >
+            <span>🔗</span> Open Resource
+          </motion.a>
+        )}
+
+        <motion.button
+          whileHover={{ scale: 1.1, background: "rgba(220,38,38,0.15)" }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handleDelete}
+          title="Delete version"
+          style={{
+            width: "40px", height: "40px",
+            borderRadius: "12px",
+            background: "rgba(220,38,38,0.08)",
+            border: "1px solid rgba(220,38,38,0.2)",
+            color: "#dc2626",
+            cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: "16px", transition: "all 0.2s",
+          }}
+        >
+          ✕
+        </motion.button>
+      </div>
     </motion.div>
   );
 }
