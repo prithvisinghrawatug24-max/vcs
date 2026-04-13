@@ -58,60 +58,54 @@ export default function History() {
   });
 
   const inputStyle = {
-    padding: "10px 16px",
-    background: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: "10px",
+    padding: "12px 18px",
+    background: "#ffffff",
+    border: "1px solid rgba(0,0,0,0.1)",
+    borderRadius: "12px",
     color: "var(--text-primary)",
-    fontSize: "0.9rem",
+    fontSize: "0.95rem",
     fontFamily: "'Inter', sans-serif",
     outline: "none",
-    width: "260px",
-    transition: "border-color 0.2s",
+    width: "300px",
+    transition: "all 0.2s",
   };
 
   return (
-    <div style={{ paddingTop: "80px", minHeight: "100vh" }}>
+    <div style={{ paddingTop: "100px", minHeight: "100vh" }}>
       <div className="mesh-bg" />
-      <div style={{ maxWidth: "860px", margin: "0 auto", padding: "4rem 2rem" }}>
+      <div style={{ maxWidth: "960px", margin: "0 auto", padding: "2rem 2rem 5rem" }}>
 
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          style={{ marginBottom: "2.5rem" }}
+          style={{ marginBottom: "3.5rem", textAlign: "center" }}
         >
           <div style={{
             display: "inline-flex", alignItems: "center", gap: "8px",
-            padding: "5px 14px",
-            background: "rgba(6,182,212,0.1)",
-            border: "1px solid rgba(6,182,212,0.25)",
-            borderRadius: "20px",
-            fontSize: "0.78rem",
-            color: "#06b6d4",
-            fontWeight: 600, marginBottom: "1.2rem",
+            padding: "6px 18px",
+            background: "rgba(128, 0, 0, 0.05)",
+            border: "1px solid rgba(128, 0, 0, 0.15)",
+            borderRadius: "30px",
+            fontSize: "0.8rem",
+            color: "var(--accent-primary)",
+            fontWeight: 700, marginBottom: "1.2rem",
             textTransform: "uppercase", letterSpacing: "0.05em",
           }}>
-            ◷ Version History
+            ◷ Global Ledger
           </div>
           <h1 style={{
             fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: "2.2rem", fontWeight: 800,
-            lineHeight: 1.15, marginBottom: "0.75rem",
+            fontSize: "2.8rem", fontWeight: 800,
+            lineHeight: 1.15, marginBottom: "1rem",
+            color: "var(--text-primary)"
           }}>
-            All File{" "}
-            <span style={{
-              background: "linear-gradient(135deg, #06b6d4, #7c3aed)",
-              WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-            }}>
-              Versions
-            </span>
+            Material{" "}
+            <span className="gradient-text">History</span>
           </h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem", lineHeight: 1.6 }}>
-            Stored in{" "}
-            <strong style={{ color: "var(--accent-green)" }}>Supabase</strong> with real-time updates.
-            Any new upload appears instantly.
+          <p style={{ color: "var(--text-secondary)", fontSize: "1.05rem", lineHeight: 1.6, maxWidth: "600px", margin: "0 auto" }}>
+            Browse and access all previous versions seamlessly tracked through the cloud infrastructure.
           </p>
         </motion.div>
 
@@ -121,39 +115,40 @@ export default function History() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
           style={{
-            display: "flex", gap: "12px", flexWrap: "wrap",
-            alignItems: "center", marginBottom: "2rem",
+            display: "flex", gap: "16px", flexWrap: "wrap",
+            alignItems: "center", justifyContent: "space-between", marginBottom: "2rem",
+            background: "rgba(255,255,255,0.5)", padding: "16px", borderRadius: "16px",
+            border: "1px solid rgba(0,0,0,0.05)", backdropFilter: "blur(10px)"
           }}
         >
           <input
             id="history-search"
             type="text"
-            placeholder="🔍 Search files, subjects, versions..."
+            placeholder="🔍 Search files, subjects..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={inputStyle}
-            onFocus={(e) => (e.target.style.borderColor = "rgba(124,58,237,0.6)")}
-            onBlur={(e) => (e.target.style.borderColor = "rgba(255,255,255,0.1)")}
+            onFocus={(e) => { e.target.style.borderColor = "var(--accent-primary)"; e.target.style.boxShadow = "0 0 0 2px rgba(128,0,0,0.1)"; }}
+            onBlur={(e) => { e.target.style.borderColor = "rgba(0,0,0,0.1)"; e.target.style.boxShadow = "none"; }}
           />
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             {ALL_TYPES.map((t) => (
               <motion.button
                 key={t}
-                id={`filter-${t.toLowerCase()}`}
-                whileHover={{ scale: 1.05 }}
+                whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setFilter(t)}
                 style={{
-                  padding: "8px 16px",
-                  borderRadius: "8px",
-                  fontSize: "0.82rem",
-                  fontWeight: filter === t ? 600 : 400,
+                  padding: "10px 18px",
+                  borderRadius: "10px",
+                  fontSize: "0.85rem",
+                  fontWeight: filter === t ? 600 : 500,
                   background: filter === t
-                    ? "linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.15))"
-                    : "rgba(255,255,255,0.04)",
+                    ? "var(--accent-primary)"
+                    : "#ffffff",
                   border: filter === t
-                    ? "1px solid rgba(124,58,237,0.4)"
-                    : "1px solid rgba(255,255,255,0.08)",
+                    ? "1px solid var(--accent-primary)"
+                    : "1px solid rgba(0,0,0,0.1)",
                   color: filter === t ? "#fff" : "var(--text-secondary)",
                   cursor: "pointer", transition: "all 0.2s",
                 }}
@@ -172,23 +167,25 @@ export default function History() {
             style={{
               display: "flex", justifyContent: "space-between",
               alignItems: "center", marginBottom: "1.5rem",
+              padding: "0 8px"
             }}
           >
-            <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
+            <span style={{ color: "var(--text-muted)", fontSize: "0.9rem", fontWeight: 500 }}>
               Showing{" "}
               <b style={{ color: "var(--text-primary)" }}>{filtered.length}</b> of{" "}
-              <b style={{ color: "var(--text-primary)" }}>{files.length}</b> versions
+              <b style={{ color: "var(--text-primary)" }}>{files.length}</b> records
             </span>
             <span style={{
-              fontSize: "0.75rem", color: "#10b981",
-              display: "flex", alignItems: "center", gap: "5px",
+              fontSize: "0.8rem", color: "#059669", fontWeight: 600,
+              display: "flex", alignItems: "center", gap: "6px",
+              background: "rgba(16,185,129,0.1)", padding: "4px 12px", borderRadius: "20px"
             }}>
               <span style={{
-                display: "inline-block", width: "6px", height: "6px",
+                display: "inline-block", width: "8px", height: "8px",
                 borderRadius: "50%", background: "#10b981",
                 animation: "pulse-glow 2s infinite",
               }} />
-              Real-time (Supabase)
+              Real-time Sync
             </span>
           </motion.div>
         )}
@@ -198,10 +195,10 @@ export default function History() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            style={{ textAlign: "center", padding: "4rem", color: "var(--text-muted)" }}
+            style={{ textAlign: "center", padding: "6rem 2rem", color: "var(--text-muted)" }}
           >
-            <div style={{ fontSize: "2rem", marginBottom: "1rem" }}>⏳</div>
-            Connecting to Supabase...
+            <div className="animate-float" style={{ fontSize: "2.5rem", marginBottom: "1rem" }}>⏳</div>
+            <div style={{ fontWeight: 600 }}>Syncing records...</div>
           </motion.div>
         )}
 
@@ -214,12 +211,13 @@ export default function History() {
               exit={{ opacity: 0 }}
               style={{
                 padding: "20px",
-                background: "rgba(239,68,68,0.08)",
-                border: "1px solid rgba(239,68,68,0.25)",
-                borderRadius: "14px",
-                fontSize: "0.9rem",
-                color: "#ef4444",
+                background: "rgba(220,38,38,0.05)",
+                border: "1px solid rgba(220,38,38,0.2)",
+                borderRadius: "16px",
+                fontSize: "0.95rem",
+                color: "#b91c1c",
                 marginBottom: "2rem",
+                textAlign: "center"
               }}
             >
               ⚠ {error}
@@ -229,7 +227,7 @@ export default function History() {
 
         {/* File List */}
         {!loading && !error && (
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <AnimatePresence>
               {filtered.length === 0 ? (
                 <motion.div
@@ -237,18 +235,21 @@ export default function History() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   style={{
-                    textAlign: "center", padding: "5rem 2rem",
+                    textAlign: "center", padding: "6rem 2rem",
                     color: "var(--text-muted)",
+                    background: "rgba(255,255,255,0.5)",
+                    borderRadius: "24px",
+                    border: "2px dashed rgba(0,0,0,0.05)"
                   }}
                 >
-                  <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>📭</div>
-                  <div style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem" }}>
-                    No versions found
+                  <div style={{ fontSize: "3.5rem", marginBottom: "1.5rem", opacity: 0.8 }}>📭</div>
+                  <div style={{ fontSize: "1.2rem", fontWeight: 700, marginBottom: "0.5rem", color: "var(--text-primary)" }}>
+                    No resources found
                   </div>
-                  <div style={{ fontSize: "0.85rem" }}>
+                  <div style={{ fontSize: "0.95rem", color: "var(--text-secondary)" }}>
                     {files.length === 0
-                      ? "Upload your first file version to get started."
-                      : "Try adjusting the search or filter."}
+                      ? "Publish your first resource to establish the version track."
+                      : "No records match your active filters."}
                   </div>
                 </motion.div>
               ) : (
