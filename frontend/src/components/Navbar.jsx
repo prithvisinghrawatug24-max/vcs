@@ -1,22 +1,33 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState } from "react";
-
-const navLinks = [
-  { path: "/", label: "Home", icon: "⊞" },
-  { path: "/upload", label: "Upload", icon: "↑" },
-  { path: "/history", label: "History", icon: "◷" },
-];
+import { useAuth } from "../contexts/AuthContext";
+import { supabase } from "../lib/supabase";
 
 export default function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // We want to dynamically show/hide routes based on Auth status
+  // Upload is for Teachers.
+  const navLinks = [
+    { path: "/", label: "Home", icon: "⊞" },
+    ...(user ? [{ path: "/upload", label: "Upload", icon: "↑" }] : []),
+    { path: "/history", label: "History", icon: "◷" },
+  ];
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate("/");
+  };
 
   return (
     <motion.nav
       initial={{ y: -60, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
       style={{
         position: "fixed",
         top: 0,
@@ -24,38 +35,39 @@ export default function Navbar() {
         right: 0,
         zIndex: 1000,
         padding: "0 2rem",
-        height: "64px",
+        height: "72px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        background: "rgba(10, 10, 15, 0.85)",
-        backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        background: "rgba(255, 255, 255, 0.8)",
+        backdropFilter: "blur(24px)",
+        borderBottom: "1px solid rgba(0,0,0,0.05)",
       }}
     >
       {/* Logo */}
-      <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "10px" }}>
+      <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px" }}>
         <div style={{
-          width: "36px", height: "36px",
-          background: "linear-gradient(135deg, #7c3aed, #06b6d4)",
-          borderRadius: "10px",
+          width: "40px", height: "40px",
+          background: "linear-gradient(135deg, #800000, #a52a2a)",
+          borderRadius: "12px",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "18px", fontWeight: "bold",
+          fontSize: "20px", fontWeight: "bold", color: "#ffffff",
+          boxShadow: "0 4px 14px rgba(128,0,0,0.2)"
         }}>
           Ⓥ
         </div>
         <span style={{
           fontFamily: "'Space Grotesk', sans-serif",
-          fontWeight: 700, fontSize: "1.1rem",
-          background: "linear-gradient(135deg, #a855f7, #06b6d4)",
-          WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+          fontWeight: 800, fontSize: "1.2rem",
+          color: "var(--text-primary)",
+          letterSpacing: "-0.02em"
         }}>
-          CourseVCS
+          Course<span style={{ color: "var(--accent-primary)" }}>VCS</span>
         </span>
       </Link>
 
       {/* Desktop Nav */}
-      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
         {navLinks.map((link) => {
           const isActive = location.pathname === link.path;
           return (
@@ -64,44 +76,68 @@ export default function Navbar() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 style={{
-                  padding: "8px 18px",
-                  borderRadius: "10px",
-                  fontSize: "0.88rem",
-                  fontWeight: isActive ? 600 : 400,
-                  color: isActive ? "#fff" : "var(--text-secondary)",
+                  padding: "10px 20px",
+                  borderRadius: "12px",
+                  fontSize: "0.9rem",
+                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? "#800000" : "var(--text-secondary)",
                   background: isActive
-                    ? "linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.15))"
+                    ? "rgba(128,0,0,0.06)"
                     : "transparent",
-                  border: isActive ? "1px solid rgba(124,58,237,0.4)" : "1px solid transparent",
-                  display: "flex", alignItems: "center", gap: "6px",
-                  cursor: "pointer", transition: "all 0.2s",
+                  border: isActive ? "1px solid rgba(128,0,0,0.15)" : "1px solid transparent",
+                  display: "flex", alignItems: "center", gap: "8px",
+                  cursor: "pointer", transition: "all 0.3s ease",
                 }}
               >
-                <span>{link.icon}</span>
+                <span style={{ opacity: isActive ? 1 : 0.7 }}>{link.icon}</span>
                 {link.label}
               </motion.div>
             </Link>
           );
         })}
 
-        {/* Live indicator */}
-        <div style={{
-          display: "flex", alignItems: "center", gap: "6px",
-          padding: "6px 14px",
-          background: "rgba(16,185,129,0.1)",
-          border: "1px solid rgba(16,185,129,0.3)",
-          borderRadius: "20px",
-          fontSize: "0.78rem",
-          color: "#10b981",
-          marginLeft: "8px",
-        }}>
-          <div style={{
-            width: "6px", height: "6px",
-            borderRadius: "50%",
-            background: "#10b981",
-            animation: "pulse-glow 2s infinite",
-          }} />
-          Live
+        {/* Auth Buttons */}
+        <div style={{ marginLeft: "12px", borderLeft: "1px solid rgba(0,0,0,0.1)", paddingLeft: "24px", display: "flex", gap: "12px", alignItems: "center" }}>
+          {user ? (
+            <>
+              <span style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontWeight: 500 }}>
+                {user.email.split("@")[0]}
+              </span>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleLogout}
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: "10px",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  background: "transparent",
+                  color: "var(--text-secondary)",
+                  border: "1px solid rgba(0,0,0,0.1)",
+                  cursor: "pointer",
+                }}
+              >
+                Logout
+              </motion.button>
+            </>
+          ) : (
+            <Link to="/login" style={{ textDecoration: "none" }}>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="btn-primary"
+                style={{
+                  padding: "10px 20px",
+                  borderRadius: "10px",
+                  fontSize: "0.9rem",
+                  boxShadow: "0 4px 15px rgba(128,0,0,0.2)"
+                }}
+              >
+                Faculty Login
+              </motion.button>
+            </Link>
+          )}
         </div>
       </div>
     </motion.nav>
