@@ -1,4 +1,4 @@
-# 🚀 Course Content Version Control System (Full Workflow + Implementation Guide)
+@# 🚀 Course Content Version Control System (Full Workflow + Implementation Guide)
 
 ---
 
@@ -23,7 +23,7 @@ Build a web application where:
 * Each update creates a **new version**
 * Users can see **version history**
 * GitHub tracks all changes via commits
-
+`
 ---
 
 ## 🧠 CORE IDEA
