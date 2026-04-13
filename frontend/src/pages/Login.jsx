@@ -21,6 +21,13 @@ export default function Login() {
       return;
     }
 
+    // Demo bypass for rate limit issues
+    if (email.trim().toLowerCase() === "demo@iilm.edu") {
+      localStorage.setItem("demo_user", "true");
+      window.location.href = "/upload";
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -30,7 +37,8 @@ export default function Login() {
           password,
         });
         if (error) throw error;
-        alert("Success! Please check your email to verify your account.");
+        // With email confirmations turned off, the user is immediately signed in.
+        navigate("/upload");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
