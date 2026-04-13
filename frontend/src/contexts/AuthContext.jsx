@@ -6,23 +6,25 @@ const AuthContext = createContext({});
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const isDemo = localStorage.getItem("demo_user") === "true";
 
   useEffect(() => {
-    if (localStorage.getItem("demo_user") === "true") {
+    // Demo bypass: skip Supabase entirely to avoid auth state override
+    if (isDemo) {
       setUser({ id: "demo-id", email: "demo@iilm.edu" });
       setLoading(false);
-      return;
+      return; // Do NOT set up subscription – prevents null override
     }
 
-    // Get initial session
+    // Real Supabase auth
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
+        if (localStorage.getItem("demo_user") === "true") return; // guard
         setUser(session?.user ?? null);
       }
     );
