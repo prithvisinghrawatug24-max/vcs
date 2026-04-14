@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../lib/supabase";
 import {
   FileText, Presentation, Video, BookOpen, File,
@@ -22,14 +23,21 @@ function formatDate(iso) {
 }
 
 export default function FileCard({ file, onDelete, index }) {
+  const { user } = useAuth();
   const cfg = TYPE_CONFIG[file.type] ?? TYPE_CONFIG.Other;
   const { Icon, cls, color } = cfg;
+
+  // Only show delete if the logged-in user owns this file
+  const canDelete = user && file.user_id && user.id === file.user_id;
 
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${file.name}"? This cannot be undone.`)) return;
     const { error } = await supabase.from("files").delete().eq("id", file.id);
-    if (!error) onDelete(file.id);
-    else alert("Delete failed: " + error.message);
+    if (!error) {
+      onDelete(file.id);
+    } else {
+      alert("Delete failed: " + error.message);
+    }
   };
 
   return (
@@ -154,24 +162,27 @@ export default function FileCard({ file, onDelete, index }) {
           </motion.a>
         )}
 
-        <motion.button
-          whileHover={{ scale: 1.08, background: "rgba(220,38,38,0.12)" }}
-          whileTap={{ scale: 0.92 }}
-          onClick={handleDelete}
-          title="Delete this version"
-          style={{
-            width: "38px", height: "38px",
-            borderRadius: "10px",
-            background: "rgba(220,38,38,0.06)",
-            border: "1px solid rgba(220,38,38,0.15)",
-            color: "#dc2626",
-            cursor: "pointer",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            transition: "all 0.2s",
-          }}
-        >
-          <Trash2 size={15} strokeWidth={2} />
-        </motion.button>
+        {/* Delete button — only for file owner */}
+        {canDelete && (
+          <motion.button
+            whileHover={{ scale: 1.08, background: "rgba(220,38,38,0.12)" }}
+            whileTap={{ scale: 0.92 }}
+            onClick={handleDelete}
+            title="Delete this version"
+            style={{
+              width: "38px", height: "38px",
+              borderRadius: "10px",
+              background: "rgba(220,38,38,0.06)",
+              border: "1px solid rgba(220,38,38,0.15)",
+              color: "#dc2626",
+              cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              transition: "all 0.2s",
+            }}
+          >
+            <Trash2 size={15} strokeWidth={2} />
+          </motion.button>
+        )}
       </div>
     </motion.div>
   );
