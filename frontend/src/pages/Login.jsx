@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
-import { GitBranch, Mail, Lock, LogIn, UserPlus, AlertCircle, ShieldCheck } from "lucide-react";
+import {
+  GitBranch, Mail, Lock, LogIn, UserPlus, AlertCircle,
+  ShieldCheck, Eye, EyeOff
+} from "lucide-react";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
   const navigate = useNavigate();
 
   const handleAuth = async (e) => {
@@ -24,21 +29,21 @@ export default function Login() {
       return;
     }
 
-    // Demo bypass (avoids Supabase rate limits during testing)
-    if (trimEmail === "demo@iilm.edu") {
-      localStorage.setItem("demo_user", "true");
-      window.location.href = "/upload";
-      return;
-    }
-
     setLoading(true);
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { error } = await supabase.auth.signUp({
+          email: trimEmail,
+          password,
+        });
         if (error) throw error;
-        navigate("/upload");
+        // Redirect to dedicated confirmation page
+        navigate("/confirm-email");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: trimEmail,
+          password,
+        });
         if (error) throw error;
         navigate("/upload");
       }
@@ -108,28 +113,33 @@ export default function Login() {
           </div>
 
           {/* Error */}
-          {errorMsg && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              style={{
-                display: "flex", alignItems: "flex-start", gap: "10px",
-                padding: "12px 14px",
-                background: "rgba(220,38,38,0.07)",
-                border: "1px solid rgba(220,38,38,0.18)",
-                borderRadius: "12px",
-                color: "#b91c1c",
-                fontSize: "0.88rem",
-                marginBottom: "20px",
-              }}
-            >
-              <AlertCircle size={15} style={{ marginTop: "1px", flexShrink: 0 }} />
-              {errorMsg}
-            </motion.div>
-          )}
+          <AnimatePresence>
+            {errorMsg && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                style={{
+                  display: "flex", alignItems: "flex-start", gap: "10px",
+                  padding: "12px 14px",
+                  background: "rgba(220,38,38,0.07)",
+                  border: "1px solid rgba(220,38,38,0.18)",
+                  borderRadius: "12px",
+                  color: "#b91c1c",
+                  fontSize: "0.88rem",
+                  marginBottom: "20px",
+                  overflow: "hidden",
+                }}
+              >
+                <AlertCircle size={15} style={{ marginTop: "1px", flexShrink: 0 }} />
+                {errorMsg}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Form */}
           <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            {/* Email */}
             <div>
               <label style={{ display: "block", marginBottom: "7px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                 Institutional Email
@@ -148,6 +158,7 @@ export default function Login() {
               </div>
             </div>
 
+            {/* Password */}
             <div>
               <label style={{ display: "block", marginBottom: "7px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                 Password
@@ -155,14 +166,26 @@ export default function Login() {
               <div style={{ position: "relative" }}>
                 <Lock size={15} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)" }} />
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   required
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setErrorMsg(""); }}
                   className="form-input"
-                  style={{ paddingLeft: "40px" }}
+                  style={{ paddingLeft: "40px", paddingRight: "44px" }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    position: "absolute", right: "13px", top: "50%", transform: "translateY(-50%)",
+                    background: "none", border: "none", cursor: "pointer",
+                    color: "var(--text-muted)", padding: "2px",
+                    display: "flex", alignItems: "center",
+                  }}
+                >
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
               </div>
             </div>
 
@@ -203,19 +226,6 @@ export default function Login() {
               {isSignUp ? "Already have an account? Login" : "Need a faculty account? Register"}
             </button>
           </div>
-        </motion.div>
-
-        {/* Demo hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          style={{
-            textAlign: "center", marginTop: "16px",
-            fontSize: "0.82rem", color: "var(--text-muted)",
-          }}
-        >
-          Testing? Use <strong style={{ color: "var(--accent-primary)" }}>demo@iilm.edu</strong> with any password
         </motion.div>
       </div>
     </div>
