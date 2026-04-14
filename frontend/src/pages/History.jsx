@@ -5,12 +5,14 @@ import FileCard from "../components/FileCard";
 import { History, Search, Loader2, Inbox, Wifi, AlertTriangle } from "lucide-react";
 
 const ALL_TYPES = ["All", "Notes", "Assignment", "PPT", "Video", "Other"];
+const ACADEMIC_YEARS = ["All Years", "1st Year", "2nd Year", "3rd Year", "4th Year"];
 
 export default function HistoryPage() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("All");
+  const [yearFilter, setYearFilter] = useState("All Years");
   const [search, setSearch] = useState("");
 
   const fetchFiles = async () => {
@@ -24,6 +26,7 @@ export default function HistoryPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchFiles();
     const channel = supabase
       .channel("files-realtime")
@@ -36,9 +39,21 @@ export default function HistoryPage() {
 
   const filtered = files.filter((f) => {
     const matchType = filter === "All" || f.type === filter;
+    
+    let dbYear = "";
+    let dbSub = f.subject || "";
+    if (dbSub.includes(" | ")) {
+      const parts = dbSub.split(" | ");
+      dbYear = parts[0];
+      dbSub = parts[1];
+    }
+    
+    const matchYear = yearFilter === "All Years" || dbYear.startsWith(yearFilter);
+    
     const q = search.toLowerCase();
-    const matchSearch = !q || f.name?.toLowerCase().includes(q) || f.subject?.toLowerCase().includes(q) || f.version?.toLowerCase().includes(q);
-    return matchType && matchSearch;
+    const matchSearch = !q || f.name?.toLowerCase().includes(q) || dbSub.toLowerCase().includes(q) || f.version?.toLowerCase().includes(q);
+    
+    return matchType && matchYear && matchSearch;
   });
 
   return (
@@ -98,7 +113,26 @@ export default function HistoryPage() {
               style={{ paddingLeft: "38px" }}
             />
           </div>
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", width: "100%", justifyContent: "flex-end" }}>
+            {ACADEMIC_YEARS.map((y) => (
+              <motion.button
+                key={y}
+                onClick={() => setYearFilter(y)}
+                style={{
+                  padding: "6px 14px", borderRadius: "8px", fontSize: "0.8rem",
+                  fontFamily: "inherit", fontWeight: yearFilter === y ? 800 : 600,
+                  background: yearFilter === y ? "var(--bg-secondary)" : "transparent",
+                  border: yearFilter === y ? "1px solid var(--border)" : "1px solid transparent",
+                  color: yearFilter === y ? "var(--accent-primary)" : "var(--text-secondary)",
+                  cursor: "pointer", transition: "all 0.1s",
+                }}
+              >
+                {y}
+              </motion.button>
+            ))}
+          </div>
+          <div style={{ width: "100%", height: "1px", background: "var(--border-soft)", margin: "4px 0" }} />
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end", width: "100%" }}>
             {ALL_TYPES.map((t) => (
               <motion.button
                 key={t}
@@ -113,7 +147,7 @@ export default function HistoryPage() {
                   border: filter === t ? "none" : "1px solid rgba(0,0,0,0.09)",
                   color: filter === t ? "#fff" : "var(--text-secondary)",
                   cursor: "pointer", transition: "all 0.18s",
-                  boxShadow: filter === t ? "0 4px 14px rgba(128,0,0,0.2)" : "none",
+                  boxShadow: filter === t ? "0 4px 14px rgba(128, 0, 0, 0.2)" : "none",
                 }}
               >
                 {t}
