@@ -52,11 +52,11 @@ export default function ConfirmEmail() {
           transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
           style={{
             width: "76px", height: "76px",
-            background: "linear-gradient(135deg, #4a0000 0%, #800000 100%)",
+            background: "linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%)",
             borderRadius: "22px",
             display: "inline-flex", alignItems: "center", justifyContent: "center",
             marginBottom: "28px",
-            boxShadow: "0 14px 36px rgba(128,0,0,0.28)",
+            boxShadow: "0 14px 36px rgba(0, 82, 255, 0.28)",
           }}
         >
           <MailCheck size={34} color="#fff" strokeWidth={1.8} />
@@ -68,7 +68,7 @@ export default function ConfirmEmail() {
           color: "var(--text-primary)", marginBottom: "14px",
           lineHeight: 1.15,
         }}>
-          Check Your Inbox
+          Welcome to IILM
         </h1>
 
         <p style={{
@@ -91,8 +91,8 @@ export default function ConfirmEmail() {
 
         {/* Steps */}
         <div style={{
-          background: "rgba(128,0,0,0.03)",
-          border: "1px solid rgba(128,0,0,0.08)",
+          background: "rgba(0, 82, 255, 0.03)",
+          border: "1px solid rgba(0, 82, 255, 0.08)",
           borderRadius: "16px",
           padding: "20px 22px",
           marginBottom: "28px",
@@ -100,7 +100,7 @@ export default function ConfirmEmail() {
         }}>
           {[
             "Open your @iilm.edu email inbox",
-            "Find the email from Supabase / CourseVCS",
+            "Find the email from Supabase / IILM",
             "Click \"Confirm your mail\" button",
             "Return here and log in",
           ].map((step, i) => (
@@ -130,7 +130,7 @@ export default function ConfirmEmail() {
           whileTap={{ scale: 0.98 }}
           onClick={handleCheckSession}
           disabled={checking}
-          className="btn-primary glow-maroon"
+          className="btn-primary "
           style={{ padding: "14px 28px", borderRadius: "13px", fontSize: "0.97rem", width: "100%", marginBottom: "14px" }}
         >
           {checking ? (
