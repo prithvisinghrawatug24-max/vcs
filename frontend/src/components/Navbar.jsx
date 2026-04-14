@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import {
-  BookOpen, Upload, History, LogIn, LogOut, Menu, X, GitBranch, User
+  BookOpen, Upload, History, LogIn, LogOut, Menu, X, GitBranch
 } from "lucide-react";
 
 export default function Navbar() {
@@ -59,10 +59,10 @@ export default function Navbar() {
         <Link to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "11px" }}>
           <div style={{
             width: "38px", height: "38px",
-            background: "linear-gradient(135deg, #4a0000 0%, #800000 100%)",
+            background: "linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%)",
             borderRadius: "11px",
             display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 4px 14px rgba(128,0,0,0.22)",
+            boxShadow: "0 4px 14px rgba(0, 82, 255, 0.25)",
           }}>
             <GitBranch size={18} color="#fff" strokeWidth={2.5} />
           </div>
@@ -72,7 +72,7 @@ export default function Navbar() {
             color: "var(--text-primary)",
             letterSpacing: "-0.02em",
           }}>
-            Course<span style={{ color: "var(--accent-primary)" }}>VCS</span>
+            II<span style={{ color: "var(--accent-primary)" }}>LM</span>
           </span>
         </Link>
 
@@ -90,9 +90,9 @@ export default function Navbar() {
                     borderRadius: "10px",
                     fontSize: "0.88rem",
                     fontWeight: isActive ? 700 : 500,
-                    color: isActive ? "#800000" : "var(--text-secondary)",
-                    background: isActive ? "rgba(128,0,0,0.07)" : "transparent",
-                    border: isActive ? "1px solid rgba(128,0,0,0.13)" : "1px solid transparent",
+                    color: isActive ? "var(--accent-primary)" : "var(--text-secondary)",
+                    background: isActive ? "rgba(0, 82, 255, 0.05)" : "transparent",
+                    border: isActive ? "1px solid rgba(0, 82, 255, 0.1)" : "1px solid transparent",
                     display: "flex", alignItems: "center", gap: "7px",
                     cursor: "pointer", transition: "all 0.2s ease",
                   }}
@@ -109,45 +109,28 @@ export default function Navbar() {
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           {user ? (
             <>
-              <div className="desktop-nav" style={{
-                display: "flex", alignItems: "center", gap: "7px",
-                padding: "7px 13px",
-                borderRadius: "10px",
-                background: "rgba(128,0,0,0.05)",
-                border: "1px solid rgba(128,0,0,0.1)",
-              }}>
-                <User size={14} color="var(--accent-primary)" strokeWidth={2} />
-                <span style={{ fontSize: "0.85rem", color: "var(--accent-primary)", fontWeight: 600 }}>
-                  {username}
-                </span>
-              </div>
-              <motion.button
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={handleLogout}
-                style={{
-                  padding: "8px 16px",
-                  borderRadius: "10px",
-                  fontSize: "0.88rem",
-                  fontWeight: 600,
-                  background: "transparent",
-                  color: "var(--text-secondary)",
-                  border: "1px solid rgba(0,0,0,0.1)",
-                  cursor: "pointer",
-                  display: "flex", alignItems: "center", gap: "7px",
-                  transition: "all 0.2s",
-                }}
-              >
-                <LogOut size={14} strokeWidth={2} />
-                Logout
-              </motion.button>
+              <Link to="/profile" style={{ textDecoration: "none" }}>
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="avatar-ring desktop-nav"
+                  style={{ width: "38px", height: "38px", cursor: "pointer", marginLeft: "8px" }}
+                  title="My Profile"
+                >
+                  <img
+                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=0052ff&color=fff&size=80&bold=true&font-family=Outfit`}
+                    alt="Profile"
+                    className="avatar-image"
+                  />
+                </motion.div>
+              </Link>
             </>
           ) : (
             <Link to="/login" style={{ textDecoration: "none" }}>
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
-                className="btn-primary glow-maroon"
+                className="btn-primary"
                 style={{ padding: "9px 20px", borderRadius: "10px", fontSize: "0.88rem" }}
               >
                 <LogIn size={14} strokeWidth={2.5} />
@@ -195,8 +178,8 @@ export default function Navbar() {
                 <div style={{
                   padding: "12px 16px", borderRadius: "12px",
                   display: "flex", alignItems: "center", gap: "12px",
-                  background: location.pathname === path ? "rgba(128,0,0,0.07)" : "transparent",
-                  color: location.pathname === path ? "#800000" : "var(--text-primary)",
+                  background: location.pathname === path ? "rgba(0, 82, 255, 0.08)" : "transparent",
+                  color: location.pathname === path ? "var(--accent-primary)" : "var(--text-primary)",
                   fontWeight: 600, fontSize: "0.95rem",
                 }}>
                   <Icon size={18} />
