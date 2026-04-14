@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 import {
   GitBranch, UploadCloud, Clock, Search, Shield, Zap, BookOpen, ChevronRight, ArrowRight
 } from "lucide-react";
@@ -14,44 +15,44 @@ const features = [
   {
     Icon: UploadCloud,
     title: "Upload & Version",
-    desc: "Submit course files (PDFs, PPTs, videos) with auto-calculated version numbers and structured metadata.",
-    color: "#800000",
-    bg: "rgba(128,0,0,0.06)",
+    desc: "Submit course files (PDFs, PPTs, videos) with auto-calculated semantic versions.",
+    color: "var(--accent-primary)",
+    bg: "rgba(0, 82, 255, 0.05)",
   },
   {
     Icon: Clock,
-    title: "Full History",
-    desc: "Browse a complete, real-time ledger of all uploads across every subject and material type.",
-    color: "#4a0000",
-    bg: "rgba(74,0,0,0.05)",
+    title: "Immutable Ledger",
+    desc: "Browse a complete, real-time history of all uploads across every subject.",
+    color: "var(--accent-secondary)",
+    bg: "rgba(59, 0, 255, 0.05)",
   },
   {
     Icon: GitBranch,
-    title: "Smart Versioning",
-    desc: "The system auto-detects previous versions and intelligently suggests Minor or Major updates.",
-    color: "#a52a2a",
-    bg: "rgba(165,42,42,0.05)",
+    title: "Smart Detection",
+    desc: "The system auto-detects previous versions and instantly proposes updates.",
+    color: "var(--accent-success)",
+    bg: "rgba(0, 208, 132, 0.05)",
   },
   {
     Icon: Search,
-    title: "Filter & Search",
-    desc: "Find any resource instantly by subject, type, or file name with live filtering.",
-    color: "#800000",
-    bg: "rgba(128,0,0,0.04)",
+    title: "Deep Filtering",
+    desc: "Find any resource instantly by subject, type, or semantic version.",
+    color: "var(--accent-primary)",
+    bg: "rgba(0, 82, 255, 0.05)",
   },
   {
     Icon: Shield,
-    title: "Secure Access",
-    desc: "Faculty-only upload portal restricted exclusively to verified @iilm.edu institutional emails.",
-    color: "#4a0000",
-    bg: "rgba(74,0,0,0.05)",
+    title: "Secure Auth",
+    desc: "Faculty-only data enclaves restricted to verified institutional identities.",
+    color: "var(--accent-secondary)",
+    bg: "rgba(59, 0, 255, 0.05)",
   },
   {
     Icon: Zap,
-    title: "Instant Delivery",
-    desc: "Resources go live the moment they are published, with real-time updates pushed to students.",
-    color: "#a52a2a",
-    bg: "rgba(165,42,42,0.05)",
+    title: "Instant Edge",
+    desc: "Resources are cached and delivered globally with sub-second latency.",
+    color: "var(--accent-success)",
+    bg: "rgba(0, 208, 132, 0.05)",
   },
 ];
 
@@ -62,6 +63,8 @@ const fadeUp = (delay = 0) => ({
 });
 
 export default function Home() {
+  const { user } = useAuth();
+
   return (
     <div style={{ paddingTop: "68px", minHeight: "100vh" }}>
       <div className="mesh-bg" />
@@ -101,31 +104,34 @@ export default function Home() {
         <motion.p
           {...fadeUp(0.15)}
           style={{
-            fontSize: "1.15rem",
+            fontSize: "1.2rem",
             color: "var(--text-secondary)",
-            maxWidth: "580px",
-            margin: "0 auto 3rem",
+            maxWidth: "640px",
+            margin: "0 auto 3.5rem",
             lineHeight: 1.8,
             fontWeight: 400,
           }}
         >
-          A production-grade platform for IILM faculty to upload, version, and distribute
-          course materials — and for students to access the latest resources instantly.
+          A high-performance infrastructure for faculty to host, version, and distribute
+          academic materials globally with maximum security.
         </motion.p>
 
         <motion.div
           {...fadeUp(0.22)}
-          style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" }}
+          style={{ display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap", position: "relative" }}
         >
+          {/* Decorative glow behind buttons */}
+          <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: "120px", height: "40px", background: "var(--accent-primary)", filter: "blur(60px)", opacity: 0.4, zIndex: -1 }} />
+          
           <Link to="/upload" style={{ textDecoration: "none" }}>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="btn-primary glow-maroon"
-              style={{ padding: "15px 36px", borderRadius: "13px", fontSize: "1rem" }}
+              className="btn-primary"
+              style={{ padding: "16px 40px", borderRadius: "100px", fontSize: "1.05rem" }}
             >
               <UploadCloud size={18} />
-              Upload Resource
+              Publish Target
             </motion.button>
           </Link>
           <Link to="/history" style={{ textDecoration: "none" }}>
@@ -133,11 +139,11 @@ export default function Home() {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               className="btn-secondary"
-              style={{ padding: "15px 36px", borderRadius: "13px", fontSize: "1rem" }}
+              style={{ padding: "16px 40px", borderRadius: "100px", fontSize: "1.05rem" }}
             >
               <Clock size={18} />
-              View History
-              <ChevronRight size={15} />
+              Inspect Ledger
+              <ChevronRight size={16} />
             </motion.button>
           </Link>
         </motion.div>
@@ -169,14 +175,16 @@ export default function Home() {
             }}
           >
             <div style={{
-              width: "48px", height: "48px",
-              borderRadius: "14px",
-              background: "rgba(128,0,0,0.06)",
-              border: "1px solid rgba(128,0,0,0.1)",
+              width: "56px", height: "56px",
+              borderRadius: "16px",
+              background: "rgba(0, 82, 255, 0.06)",
+              border: "1px solid rgba(0, 82, 255, 0.1)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              margin: "0 auto 14px",
+              margin: "0 auto 18px",
+              position: "relative",
             }}>
-              <Icon size={22} color="var(--accent-primary)" strokeWidth={1.8} />
+              <Icon size={24} color="var(--accent-primary)" strokeWidth={2} />
+              <div style={{ position: "absolute", inset: 0, opacity: 0.2, filter: "blur(8px)", background: "var(--accent-primary)", borderRadius: "50%" }} />
             </div>
             <div style={{
               fontFamily: "'Space Grotesk', sans-serif",
@@ -232,7 +240,7 @@ export default function Home() {
               whileHover={{ y: -6, boxShadow: "0 20px 45px rgba(0,0,0,0.07)" }}
               className="card"
               style={{ padding: "30px", cursor: "default" }}
-              onMouseEnter={(e) => (e.currentTarget.style.borderColor = "rgba(128,0,0,0.15)")}
+              onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
               onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border-soft)")}
             >
               <div style={{
@@ -266,14 +274,24 @@ export default function Home() {
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.1 }}
           style={{
-            marginTop: "4rem",
-            background: "linear-gradient(135deg, #4a0000 0%, #800000 100%)",
-            borderRadius: "24px",
-            padding: "48px 40px",
+            marginTop: "6rem",
+            background: "linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%)",
+            borderRadius: "32px",
+            padding: "56px 48px",
             textAlign: "center",
-            boxShadow: "0 20px 60px rgba(128,0,0,0.25)",
+            boxShadow: "0 24px 60px rgba(0, 82, 255, 0.25)",
+            position: "relative",
+            overflow: "hidden"
           }}
         >
+          {/* Decorative mesh inside the banner */}
+          <div style={{
+            position: "absolute", inset: 0,
+            backgroundImage: "radial-gradient(rgba(255,255,255,0.15) 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+            opacity: 0.6
+          }}/>
+          <div style={{ position: "relative", zIndex: 1 }}>
           <h3 style={{
             fontFamily: "'Space Grotesk', sans-serif",
             fontWeight: 800, fontSize: "1.8rem",
@@ -282,30 +300,32 @@ export default function Home() {
             Ready to publish your first resource?
           </h3>
           <p style={{ color: "rgba(255,255,255,0.75)", marginBottom: "28px", fontSize: "1rem", lineHeight: 1.6 }}>
-            Log in with your IILM faculty credentials and start versioning your course materials today.
+            {user ? "You are securely logged in. Access your dashboard and start versioning your course materials today." : "Log in with your IILM faculty credentials and start versioning your course materials today."}
           </p>
-          <Link to="/login" style={{ textDecoration: "none" }}>
+          <Link to={user ? "/upload" : "/login"} style={{ textDecoration: "none" }}>
             <motion.button
-              whileHover={{ scale: 1.04, background: "rgba(255,255,255,0.2)" }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               style={{
-                padding: "14px 32px",
-                borderRadius: "12px",
-                background: "rgba(255,255,255,0.15)",
-                border: "1.5px solid rgba(255,255,255,0.35)",
+                padding: "16px 32px",
+                borderRadius: "100px",
+                background: "var(--accent-primary)",
                 color: "#fff",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Outfit', sans-serif",
                 fontWeight: 700,
-                fontSize: "1rem",
+                fontSize: "1.05rem",
                 cursor: "pointer",
-                display: "inline-flex", alignItems: "center", gap: "8px",
-                transition: "all 0.2s",
-                backdropFilter: "blur(10px)",
+                border: "none",
+                boxShadow: "0 8px 30px rgba(128, 0, 0, 0.3)",
+                display: "flex", alignItems: "center", gap: "10px",
+                transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
               }}
             >
-              Get Started <ArrowRight size={16} />
+              <UploadCloud size={18} />
+              {user ? "Go to Dashboard" : "Start Versioning"}
             </motion.button>
           </Link>
+          </div>
         </motion.div>
       </section>
     </div>
