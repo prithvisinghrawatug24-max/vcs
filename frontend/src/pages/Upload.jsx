@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../lib/supabase";
+import { useAuth } from "../contexts/AuthContext";
 import {
   UploadCloud, Link2, FileText, ChevronDown, CheckCircle2,
   AlertCircle, Loader2, FilePlus, Search, Info, GitCommit
@@ -21,7 +22,10 @@ const getNextVersions = (latestStr) => {
   return { minor: `${major}.${minor + 1}`, major: `${major + 1}.0` };
 };
 
+const MAX_FILE_MB = 45;
+
 export default function Upload() {
+  const { user } = useAuth();
   const [uploadMode, setUploadMode] = useState("file");
   const [selectedFile, setSelectedFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
@@ -88,7 +92,24 @@ export default function Upload() {
     e.preventDefault();
     setDragOver(false);
     const file = e.dataTransfer.files[0];
-    if (file) setSelectedFile(file);
+    if (file) {
+      if (file.size > MAX_FILE_MB * 1024 * 1024) {
+        setError(`File exceeds ${MAX_FILE_MB}MB limit. Please compress or use an external link.`);
+        return;
+      }
+      setSelectedFile(file);
+    }
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_FILE_MB * 1024 * 1024) {
+      setError(`File exceeds ${MAX_FILE_MB}MB limit. Please compress or use an external link.`);
+      return;
+    }
+    setSelectedFile(file);
+    setError("");
   };
 
   const handleSubmit = async (e) => {
@@ -122,6 +143,7 @@ export default function Upload() {
         type: form.type,
         description: form.description.trim(),
         file_url: finalUrl || null,
+        user_id: user?.id ?? null,
       }]);
       if (dbErr) throw dbErr;
 
@@ -218,7 +240,7 @@ export default function Upload() {
               }}>
                 {isCheckingVersion ? (
                   <span style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                    <Loader2 size={15} className="animate-float" style={{ animation: "spin 1s linear infinite" }} />
+                    <Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} />
                     Scanning version ledger...
                   </span>
                 ) : !form.name.trim() ? (
@@ -325,7 +347,7 @@ export default function Upload() {
                 >
                   <input
                     type="file"
-                    onChange={(e) => e.target.files?.[0] && setSelectedFile(e.target.files[0])}
+                    onChange={handleFileSelect}
                     style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
                   />
                   {selectedFile ? (
@@ -343,7 +365,7 @@ export default function Upload() {
                         Drop file here or click to browse
                       </div>
                       <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                        Supports PDF, PPT, DOCX, MP4, images — any format
+                        Supports PDF, PPT, DOCX, MP4, images — max {MAX_FILE_MB}MB
                       </div>
                     </>
                   )}
@@ -472,7 +494,6 @@ export default function Upload() {
           )}
         </AnimatePresence>
 
-        {/* Spin animation for loader */}
         <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
       </div>
     </div>
