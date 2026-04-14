@@ -30,6 +30,14 @@ export default function FileCard({ file, onDelete, index }) {
   // Only show delete if the logged-in user owns this file
   const canDelete = user && file.user_id && user.id === file.user_id;
 
+  let dbYear = null;
+  let dbSub = file.subject || "";
+  if (dbSub.includes(" | ")) {
+    const parts = dbSub.split(" | ");
+    dbYear = parts[0].replace(" (B.Tech CSE)", ""); // Shorter year display
+    dbSub = parts[1];
+  }
+
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${file.name}"? This cannot be undone.`)) return;
     const { error } = await supabase.from("files").delete().eq("id", file.id);
@@ -56,13 +64,13 @@ export default function FileCard({ file, onDelete, index }) {
         gridTemplateColumns: "52px 1fr auto",
         gap: "18px",
         alignItems: "center",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.03)",
-        transition: "all 0.25s ease",
+        boxShadow: "0 4px 16px rgba(10,14,23,0.04)",
+        transition: "all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)",
         position: "relative",
         overflow: "hidden",
       }}
-      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(128,0,0,0.2)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(0,0,0,0.07)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.07)"; e.currentTarget.style.boxShadow = "0 2px 12px rgba(0,0,0,0.03)"; }}
+      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.boxShadow = "var(--shadow-lg)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.07)"; e.currentTarget.style.boxShadow = "0 4px 16px rgba(10,14,23,0.04)"; }}
     >
       {/* Left accent stripe */}
       <div style={{
@@ -107,18 +115,32 @@ export default function FileCard({ file, onDelete, index }) {
             display: "flex", alignItems: "center", gap: "5px",
             fontSize: "0.82rem", fontWeight: 800,
             color: "var(--accent-primary)",
-            background: "rgba(128,0,0,0.06)",
-            padding: "3px 10px",
-            borderRadius: "7px",
-            border: "1px solid rgba(128,0,0,0.12)",
+            background: "rgba(0, 82, 255, 0.05)",
+            padding: "4px 12px",
+            borderRadius: "100px",
+            border: "1px solid rgba(0, 82, 255, 0.15)",
+            fontFamily: "JetBrains Mono, monospace"
           }}>
             <GitCommit size={11} />
             v{file.version}
           </span>
 
+          {dbYear && (
+            <span style={{
+              display: "flex", alignItems: "center", gap: "4px",
+              fontSize: "0.78rem", fontWeight: 700,
+              backgroundColor: "rgba(128, 0, 0, 0.05)",
+              color: "var(--accent-primary)",
+              padding: "4px 10px", borderRadius: "8px",
+              border: "1px solid rgba(128, 0, 0, 0.1)"
+            }}>
+              {dbYear}
+            </span>
+          )}
+
           <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 500 }}>
             <Tag size={12} />
-            {file.subject}
+            {dbSub}
           </span>
 
           {file.description && (
@@ -128,9 +150,23 @@ export default function FileCard({ file, onDelete, index }) {
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "5px", marginTop: "8px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          <Calendar size={11} />
-          {formatDate(file.created_at)}
+        <div style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "12px", fontSize: "0.8rem", color: "var(--text-muted)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <Calendar size={13} color="var(--accent-primary)" />
+            <span style={{ fontWeight: 500 }}>{formatDate(file.created_at)}</span>
+          </div>
+          
+          {/* Avatar Identifier */}
+          {file.user_id && (
+            <div style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(10,14,23,0.03)", padding: "2px 8px 2px 2px", borderRadius: "20px", border: "1px solid rgba(10,14,23,0.05)" }}>
+              <img 
+                src={`https://api.dicebear.com/9.x/notionists/svg?seed=${file.user_id}&backgroundColor=e2e8f0`} 
+                alt="Author" 
+                style={{ width: "22px", height: "22px", borderRadius: "50%", background: "#fff" }} 
+              />
+              <span style={{ fontWeight: 600, fontSize: "0.75rem", color: "var(--text-secondary)" }}>Faculty</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -151,9 +187,9 @@ export default function FileCard({ file, onDelete, index }) {
               textDecoration: "none",
               fontSize: "0.85rem",
               fontWeight: 700,
-              boxShadow: "0 4px 14px rgba(128,0,0,0.22)",
+              boxShadow: "0 6px 16px rgba(0, 82, 255, 0.25)",
               display: "flex", alignItems: "center", gap: "6px",
-              transition: "all 0.2s",
+              transition: "all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)",
               whiteSpace: "nowrap",
             }}
           >
