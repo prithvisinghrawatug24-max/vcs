@@ -8,9 +8,11 @@ import {
 } from "lucide-react";
 
 const FILE_TYPES = ["Notes", "Assignment", "PPT", "Video", "Other"];
-const SUBJECTS = [
-  "Mathematics", "Physics", "Chemistry", "Biology",
-  "Computer Science", "English", "History", "Other",
+const ACADEMIC_YEARS = [
+  "1st Year (B.Tech CSE)", 
+  "2nd Year (B.Tech CSE)", 
+  "3rd Year (B.Tech CSE)", 
+  "4th Year (B.Tech CSE)"
 ];
 
 // Auto-version math: "1.4" → minor: "1.5", major: "2.0"
@@ -32,7 +34,8 @@ export default function Upload() {
 
   const [form, setForm] = useState({
     name: "",
-    subject: "Computer Science",
+    academicYear: "1st Year (B.Tech CSE)",
+    subject: "",
     type: "Notes",
     description: "",
     file_url: "",
@@ -49,7 +52,7 @@ export default function Upload() {
 
   // Debounced DB lookup for version
   useEffect(() => {
-    if (!form.name.trim()) {
+    if (!form.name.trim() || !user) {
       setDbLatestVersion(null);
       setIsCheckingVersion(false);
       return;
@@ -57,31 +60,41 @@ export default function Upload() {
     setIsCheckingVersion(true);
     const id = setTimeout(async () => {
       try {
+        const normalizedInput = form.name.replace(/[\s-]/g, '').toLowerCase();
+
         const { data } = await supabase
           .from("files")
-          .select("version")
-          .ilike("name", form.name.trim());
+          .select("name, version")
+          .eq("user_id", user.id);
 
         if (data && data.length > 0) {
-          let hMaj = 0, hMin = 0, highest = null;
-          data.forEach(({ version }) => {
-            if (!version) return;
-            const p = version.replace(/^v/, "").split(".").map((x) => parseInt(x) || 0);
-            const m = p[0] ?? 0, n = p[1] ?? 0;
-            if (m > hMaj || (m === hMaj && n > hMin)) {
-              hMaj = m; hMin = n; highest = version;
-            }
-          });
-          setDbLatestVersion(highest);
+          const matchedFiles = data.filter(f => f.name.replace(/[\s-]/g, '').toLowerCase() === normalizedInput);
+          
+          if (matchedFiles.length > 0) {
+            let hMaj = 0, hMin = 0, highest = null;
+            matchedFiles.forEach(({ version }) => {
+              if (!version) return;
+              const p = version.replace(/^v/, "").split(".").map((x) => parseInt(x) || 0);
+              const m = p[0] ?? 0, n = p[1] ?? 0;
+              if (m > hMaj || (m === hMaj && n > hMin)) {
+                hMaj = m; hMin = n; highest = version;
+              }
+            });
+            setDbLatestVersion(highest);
+          } else {
+            setDbLatestVersion(null);
+          }
         } else {
           setDbLatestVersion(null);
         }
+      } catch (err) {
+        console.error("Version check error:", err);
       } finally {
         setIsCheckingVersion(false);
       }
     }, 650);
     return () => clearTimeout(id);
-  }, [form.name]);
+  }, [form.name, user]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -139,7 +152,7 @@ export default function Upload() {
       const { error: dbErr } = await supabase.from("files").insert([{
         name: form.name.trim(),
         version: finalVersion,
-        subject: form.subject,
+        subject: `${form.academicYear} | ${form.subject.trim()}`,
         type: form.type,
         description: form.description.trim(),
         file_url: finalUrl || null,
@@ -148,7 +161,7 @@ export default function Upload() {
       if (dbErr) throw dbErr;
 
       setSuccess(true);
-      setForm({ name: "", subject: "Computer Science", type: "Notes", description: "", file_url: "" });
+      setForm({ name: "", academicYear: "1st Year (B.Tech CSE)", subject: "", type: "Notes", description: "", file_url: "" });
       setSelectedFile(null);
       setDbLatestVersion(null);
       setUpdateType("minor");
@@ -204,8 +217,8 @@ export default function Upload() {
 
           {/* ── File Name + Smart Versioning ── */}
           <div style={{
-            background: "rgba(128,0,0,0.02)",
-            border: "1px solid rgba(128,0,0,0.07)",
+            background: "rgba(0, 82, 255, 0.02)",
+            border: "1px solid rgba(0, 82, 255, 0.1)",
             borderRadius: "16px",
             padding: "22px",
             display: "flex", flexDirection: "column", gap: "18px",
@@ -266,7 +279,7 @@ export default function Upload() {
                           flex: 1, padding: "12px", cursor: "pointer",
                           border: updateType === key ? "2px solid var(--accent-primary)" : "1.5px solid rgba(0,0,0,0.09)",
                           borderRadius: "10px",
-                          background: updateType === key ? "rgba(128,0,0,0.04)" : "transparent",
+                          background: updateType === key ? "rgba(0, 82, 255, 0.05)" : "transparent",
                           transition: "all 0.2s",
                         }}>
                           <input type="radio" name="updateType" value={key} checked={updateType === key} onChange={() => setUpdateType(key)} style={{ display: "none" }} />
@@ -338,7 +351,7 @@ export default function Upload() {
                     position: "relative",
                     border: `2px dashed ${dragOver ? "var(--accent-primary)" : selectedFile ? "rgba(5,150,105,0.4)" : "rgba(0,0,0,0.12)"}`,
                     borderRadius: "14px",
-                    background: dragOver ? "rgba(128,0,0,0.03)" : selectedFile ? "rgba(5,150,105,0.03)" : "var(--bg-secondary)",
+                    background: dragOver ? "rgba(0, 82, 255, 0.05)" : selectedFile ? "rgba(5,150,105,0.03)" : "var(--bg-secondary)",
                     padding: "32px 24px",
                     textAlign: "center",
                     transition: "all 0.2s ease",
@@ -391,14 +404,28 @@ export default function Upload() {
             <div>
               <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
                 <Info size={14} />
-                Subject Area
+                B.Tech target Year
               </label>
-              <div style={{ position: "relative" }}>
-                <select name="subject" value={form.subject} onChange={handleChange} className="form-input" style={{ appearance: "none", paddingRight: "36px", cursor: "pointer" }}>
-                  {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+              <div style={{ position: "relative", marginBottom: "18px" }}>
+                <select name="academicYear" value={form.academicYear} onChange={handleChange} className="form-input" style={{ appearance: "none", paddingRight: "36px", cursor: "pointer" }}>
+                  {ACADEMIC_YEARS.map((y) => <option key={y}>{y}</option>)}
                 </select>
                 <ChevronDown size={15} style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", color: "var(--text-muted)", pointerEvents: "none" }} />
               </div>
+
+              <label style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", fontSize: "0.87rem", fontWeight: 600, color: "var(--text-secondary)" }}>
+                <FilePlus size={14} />
+                Specific Subject <span style={{ color: "var(--accent-primary)" }}>*</span>
+              </label>
+              <input
+                type="text"
+                name="subject"
+                required
+                value={form.subject}
+                onChange={handleChange}
+                placeholder="e.g. Operating Systems"
+                className="form-input"
+              />
             </div>
           </div>
 
@@ -448,7 +475,7 @@ export default function Upload() {
             disabled={loading}
             whileHover={!loading ? { scale: 1.02 } : {}}
             whileTap={!loading ? { scale: 0.98 } : {}}
-            className="btn-primary glow-maroon"
+            className="btn-primary "
             style={{ padding: "16px", borderRadius: "13px", fontSize: "1rem", fontWeight: 700 }}
           >
             {loading ? (
