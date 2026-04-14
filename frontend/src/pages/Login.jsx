@@ -77,11 +77,11 @@ export default function Login() {
           <div style={{ textAlign: "center", marginBottom: "32px" }}>
             <div style={{
               width: "60px", height: "60px",
-              background: "linear-gradient(135deg, #4a0000 0%, #800000 100%)",
+              background: "linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%)",
               borderRadius: "18px",
               display: "inline-flex", alignItems: "center", justifyContent: "center",
               marginBottom: "18px",
-              boxShadow: "0 10px 28px rgba(128,0,0,0.25)",
+              boxShadow: "0 10px 28px rgba(0, 82, 255, 0.25)",
             }}>
               <GitBranch size={26} color="#fff" strokeWidth={2} />
             </div>
@@ -101,12 +101,12 @@ export default function Login() {
           <div style={{
             display: "flex", alignItems: "center", gap: "10px",
             padding: "11px 14px",
-            background: "rgba(128,0,0,0.04)",
-            border: "1px solid rgba(128,0,0,0.1)",
+            background: "rgba(0, 82, 255, 0.04)",
+            border: "1px solid rgba(0, 82, 255, 0.1)",
             borderRadius: "12px",
             marginBottom: "24px",
           }}>
-            <ShieldCheck size={15} color="#800000" strokeWidth={2} />
+            <ShieldCheck size={15} color="var(--accent-primary)" strokeWidth={2} />
             <span style={{ fontSize: "0.82rem", color: "var(--accent-primary)", fontWeight: 600 }}>
               Only @iilm.edu faculty emails are permitted
             </span>
@@ -194,7 +194,7 @@ export default function Login() {
               disabled={loading}
               whileHover={!loading ? { scale: 1.02 } : {}}
               whileTap={!loading ? { scale: 0.98 } : {}}
-              className="btn-primary glow-maroon"
+              className="btn-primary"
               style={{
                 padding: "14px",
                 borderRadius: "12px",
