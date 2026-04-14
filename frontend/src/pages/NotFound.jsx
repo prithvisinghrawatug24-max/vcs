@@ -22,11 +22,11 @@ export default function NotFound() {
       >
         <div style={{
           width: "72px", height: "72px",
-          background: "linear-gradient(135deg, #4a0000, #800000)",
+          background: "linear-gradient(135deg, var(--accent-secondary), var(--accent-primary))",
           borderRadius: "22px",
           display: "inline-flex", alignItems: "center", justifyContent: "center",
           marginBottom: "24px",
-          boxShadow: "0 12px 32px rgba(128,0,0,0.2)",
+          boxShadow: "0 12px 32px rgba(0, 82, 255, 0.25)",
         }}>
           <GitBranch size={32} color="#fff" strokeWidth={1.8} />
         </div>
@@ -35,7 +35,7 @@ export default function NotFound() {
           fontSize: "5rem",
           fontFamily: "'Space Grotesk', sans-serif",
           fontWeight: 800, lineHeight: 1,
-          background: "linear-gradient(135deg, #4a0000, #800000)",
+          background: "linear-gradient(135deg, var(--accent-secondary), var(--accent-primary))",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
           marginBottom: "16px",
@@ -62,7 +62,7 @@ export default function NotFound() {
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className="btn-primary glow-maroon"
+              className="btn-primary "
               style={{ padding: "13px 28px", borderRadius: "12px", fontSize: "0.95rem" }}
             >
               <Home size={16} /> Go Home
