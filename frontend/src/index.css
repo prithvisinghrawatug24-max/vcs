@@ -233,7 +233,28 @@ body {
 .badge-video    { background: rgba(245,158,11,0.1);  color: #78350f; border-color: rgba(245,158,11,0.2); }
 .badge-other    { background: rgba(128,0,0,0.08);    color: #800000; border-color: rgba(128,0,0,0.2); }
 
+/* Mobile menu button — hidden on desktop, shown on mobile */
+.mobile-menu-btn {
+  display: none;
+}
+
 /* Responsive */
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .desktop-nav {
+    display: none !important;
+  }
+
+  .glass-card {
+    padding: 24px !important;
+  }
+}
+
 @media (max-width: 640px) {
-  .glass-card { padding: 24px !important; }
+  .glass-card { padding: 20px !important; }
 }
