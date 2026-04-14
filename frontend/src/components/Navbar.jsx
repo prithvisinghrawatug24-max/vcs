@@ -2,14 +2,13 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { supabase } from "../lib/supabase";
 import {
   BookOpen, Upload, History, LogIn, LogOut, Menu, X, GitBranch, User
 } from "lucide-react";
 
 export default function Navbar() {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -29,8 +28,7 @@ export default function Navbar() {
   ];
 
   const handleLogout = async () => {
-    localStorage.removeItem("demo_user");
-    await supabase.auth.signOut();
+    await signOut();
     window.location.href = "/";
   };
 
@@ -79,7 +77,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+        <div className="desktop-nav" style={{ display: "flex", gap: "4px", alignItems: "center" }}>
           {navLinks.map(({ path, label, Icon }) => {
             const isActive = location.pathname === path;
             return (
@@ -111,7 +109,7 @@ export default function Navbar() {
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           {user ? (
             <>
-              <div style={{
+              <div className="desktop-nav" style={{
                 display: "flex", alignItems: "center", gap: "7px",
                 padding: "7px 13px",
                 borderRadius: "10px",
@@ -164,7 +162,6 @@ export default function Navbar() {
             onClick={() => setMenuOpen(!menuOpen)}
             className="mobile-menu-btn"
             style={{
-              display: "none",
               background: "none", border: "none",
               cursor: "pointer", padding: "6px",
               color: "var(--text-primary)",
@@ -207,6 +204,23 @@ export default function Navbar() {
                 </div>
               </Link>
             ))}
+            {user && (
+              <button
+                onClick={handleLogout}
+                style={{
+                  padding: "12px 16px", borderRadius: "12px",
+                  display: "flex", alignItems: "center", gap: "12px",
+                  background: "transparent",
+                  color: "#dc2626",
+                  fontWeight: 600, fontSize: "0.95rem",
+                  border: "none", cursor: "pointer", fontFamily: "inherit",
+                  textAlign: "left",
+                }}
+              >
+                <LogOut size={18} />
+                Logout
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
